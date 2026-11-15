@@ -40,7 +40,7 @@ export interface StatusReport {
   checkedAt: string;
   /** Per feature: the variables that are missing or empty. Empty arrays mean complete. */
   env: Record<Feature, { required: boolean; missing: string[] }>;
-  checks: Record<'encryption' | 'database' | 'instagram' | 'whatsapp' | 'staffNumber', Check>;
+  checks: Record<'encryption' | 'database' | 'instagram' | 'instagramMessages' | 'whatsapp' | 'staffNumber', Check>;
 }
 
 const TIMEOUT_MS = 8000;
@@ -92,7 +92,7 @@ export async function runStatusCheck(): Promise<StatusReport> {
   const missing = (feature: Feature) => env[feature].missing.length > 0;
   const skipped = (feature: Feature): Check => ({ ok: !env[feature].required, error: `${env[feature].missing.join(', ')} missing or empty` });
 
-  const [encryption, database, instagram, whatsapp, staffNumber] = await Promise.all([
+  const [encryption, database, instagram, instagramMessages, whatsapp, staffNumber] = await Promise.all([
     missing('storage')
       ? skipped('storage')
       : check(async () => {
@@ -130,6 +130,20 @@ export async function runStatusCheck(): Promise<StatusReport> {
             tokenExpiresInDays: daysUntil(peek.expiresAt),
           };
         }),
+    missing('instagram') || missing('storage')
+      ? skipped(missing('instagram') ? 'instagram' : 'storage')
+      : check(async () => {
+          // The account answering `me` says nothing about messaging: that is its own permission
+          // (instagram_business_manage_messages) and its own switch in the Instagram app. One
+          // conversation id is asked for, never a message, and nothing of it is reported.
+          const peek = await peekInstagramToken();
+          const list = await graphGet(
+            `https://graph.instagram.com/${CONCIERGE.graphVersion}/me/conversations?platform=instagram&limit=1&fields=id`,
+            peek.token,
+          );
+          if (!Array.isArray(list.data)) throw new Error('conversations: unexpected response');
+          return undefined;
+        }),
     missing('whatsapp')
       ? skipped('whatsapp')
       : check(async () => {
@@ -157,7 +171,7 @@ export async function runStatusCheck(): Promise<StatusReport> {
         }),
   ]);
 
-  const checks = { encryption, database, instagram, whatsapp, staffNumber };
+  const checks = { encryption, database, instagram, instagramMessages, whatsapp, staffNumber };
   const envOk = Object.values(env).every((f) => !f.required || f.missing.length === 0);
   return {
     ok: envOk && Object.values(checks).every((c) => c.ok),
