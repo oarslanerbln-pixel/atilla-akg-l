@@ -1,0 +1,10 @@
+{
+ "name": "Sıla Defteri",
+ "short_name": "Sıla Defteri",
+ "start_url": ".",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#1f1412",
+ "theme_color": "#1f1412",
+ "lang": "tr"
+}
