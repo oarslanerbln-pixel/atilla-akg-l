@@ -12,11 +12,11 @@
  */
 export const altstadt = {
   /**
-   * The Tentary product page. PLACEHOLDER: null until the product exists.
-   * While it is null every buy button is shown switched off ("Verkauf startet
-   * in Kürze"), the page is noindex and stays out of the sitemap and llms.txt.
+   * The Tentary product page. Set to null to switch every buy button off
+   * ("Verkauf startet in Kürze"); the page is then noindex and stays out of
+   * the sitemap and llms.txt.
    */
-  checkout: null as string | null,
+  checkout: "https://atillabarbarossa.mytentary.com/p/4QyHAl" as string | null,
   /**
    * Final prices in euro, as the checkout charges them. Set by the owner on
    * 2 December 2026. Set to null to show no price at all.
