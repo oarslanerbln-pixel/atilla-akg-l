@@ -186,7 +186,7 @@ export async function cardPreview(lang: Language, mode: CardMode = "personal") {
                   width: FACE.width,
                   height: 252,
                   display: "flex",
-                  backgroundImage: `linear-gradient(to top, ${INK} 0%, rgba(20, 15, 10, 0.7) 22%, rgba(20, 15, 10, 0) 55%)`,
+                  backgroundImage: `linear-gradient(to top, ${INK} 0%, rgba(20, 15, 10, 0.7) 12%, rgba(20, 15, 10, 0) 32%)`,
                 }}
               />
             </div>
@@ -353,7 +353,7 @@ export async function cardStory(lang: Language, mode: CardMode = "personal") {
                 width: W,
                 height: PHOTO_H,
                 display: "flex",
-                backgroundImage: `linear-gradient(to top, ${INK} 0%, rgba(20, 15, 10, 0.7) 22%, rgba(20, 15, 10, 0) 55%)`,
+                backgroundImage: `linear-gradient(to top, ${INK} 0%, rgba(20, 15, 10, 0.7) 12%, rgba(20, 15, 10, 0) 32%)`,
               }}
             />
           </div>

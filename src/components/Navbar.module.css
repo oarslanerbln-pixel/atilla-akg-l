@@ -445,7 +445,7 @@
 /* Below this the anchors, the status group and the e-book no longer share one
    row. The clock is atmosphere; the e-book sells, so the clock gives way.
    At 1440 it still broke the clock and the badge onto two and three lines on
-   1470 and 1536 px laptops. With seven links (Games, Punkte) the status
+   1470 and 1536 px laptops. With the added links (Punkte) the status
    badge has to give way too: it pushed the e-book off the right edge even
    in the 1600 px container. Both return on screens wide enough for them,
    where the header is given the room. */
@@ -468,7 +468,7 @@
   }
 }
 
-/* Seven links (Games, Punkte) no longer fit beside the brand and the e-book
+/* The links (with Punkte) no longer fit beside the brand and the e-book
    below about 1240 px (Turkish runs longest): the e-book ran off the right
    edge on a landscape tablet. The menu takes over there. */
 @media (max-width: 1240px) {

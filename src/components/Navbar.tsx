@@ -9,7 +9,6 @@ import { useLanguage } from "@/context/LanguageContext";
 import { Language } from "@/i18n/translations";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { roadmapPath } from "@/lib/roadmap";
-import { pagePath } from "@/lib/locales";
 import LiveClock from "./LiveClock";
 import BrandMark from "./BrandMark";
 import BrandWordmark from "./BrandWordmark";
@@ -116,10 +115,6 @@ export default function Navbar() {
                 <a href={item.href} onClick={handleLinkClick}>{t(item.key)}</a>
               </li>
             ))}
-            {/* Barbarossa Games is a page of its own; it follows the anchors. */}
-            <li className={styles.navItem}>
-              <Link href={pagePath("games", activeLang)} onClick={handleLinkClick}>{t("nav_games")}</Link>
-            </li>
             {/* Das Punkte-System: German, like the product (src/lib/punkte.ts). */}
             <li className={styles.navItem}>
               <Link href="/punkte" onClick={handleLinkClick}>{t("nav_punkte")}</Link>
@@ -243,22 +238,12 @@ export default function Navbar() {
                 </m.a>
               ))}
               <m.a
-                href={pagePath("games", activeLang)}
-                className={styles.mobileMenuLink}
-                onClick={handleLinkClick}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.08 * NAV_ITEMS.length, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {t("nav_games")}
-              </m.a>
-              <m.a
                 href="/punkte"
                 className={styles.mobileMenuLink}
                 onClick={handleLinkClick}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.08 * (NAV_ITEMS.length + 1), ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.5, delay: 0.08 * NAV_ITEMS.length, ease: [0.16, 1, 0.3, 1] }}
               >
                 {t("nav_punkte")}
               </m.a>
@@ -268,7 +253,7 @@ export default function Navbar() {
                 onClick={handleLinkClick}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.08 * (NAV_ITEMS.length + 2), ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.5, delay: 0.08 * (NAV_ITEMS.length + 1), ease: [0.16, 1, 0.3, 1] }}
               >
                 <span className={styles.mobileMenuEbookLabel}>{t("footer_roadmap")}</span>
                 {t("faq_9_link")}

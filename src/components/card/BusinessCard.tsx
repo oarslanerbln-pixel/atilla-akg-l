@@ -37,8 +37,6 @@ const MODES: CardMode[] = ["personal", "business"];
 
 const clamp = (n: number) => Math.max(-1, Math.min(1, n));
 
-/** The idle sway: two slow sines, so the card never repeats a path within a glance. */
-const SWAY = { x: 0.32, y: 0.22, periodX: 9, periodY: 7 };
 
 /** Degrees of hand movement for a full lean; the hand's own angle drifts back to rest within about a second. */
 const GYRO_RANGE = 18;
@@ -54,7 +52,7 @@ type DeviceOrientationWithPermission = typeof DeviceOrientationEvent & {
  * The digital business card: shown on its own page (/card, `standalone`) and
  * as a section of the portfolio, above Contact.
  *
- * The front is the person: the lounge portrait, the outlined wordmark in gold
+ * The front is the person: the portrait, the outlined wordmark in gold
  * foil, and the three ways to reach him (WhatsApp, Instagram, the website) as
  * real links. Tapping anywhere else on it turns it over; the back is
  * porcelain with one QR code, which the visitor points at this card,
@@ -74,7 +72,7 @@ type DeviceOrientationWithPermission = typeof DeviceOrientationEvent & {
  * such nested 3D planes unreliably once the card leans: taps on the back's
  * buttons landed on the card's container or on the front behind it.
  *
- * The card is alive while it is on screen: it sways slowly on its own,
+ * The card is alive while it is on screen: still at rest, it
  * leans towards a mouse, and on a phone follows the hand through the
  * gyroscope (iOS asks for permission on the first tap that turns the card).
  * The foil catches the light as it moves. One loop drives all three, so they
@@ -116,7 +114,6 @@ export default function BusinessCard({
   const stage = useRef<HTMLDivElement>(null);
   const lean = useRef<HTMLDivElement>(null);
   const floor = useRef<HTMLDivElement>(null);
-  const foil = useRef<SVGLinearGradientElement>(null);
   const leanInput = useRef<Lean | null>(null);
   const motionAsked = useRef(false);
   const frontTurn = useRef<HTMLButtonElement>(null);
@@ -136,7 +133,8 @@ export default function BusinessCard({
     return () => window.clearTimeout(timer);
   }, [copied]);
 
-  // The loop: sway, mouse and gyroscope, eased into one lean.
+  // The loop: mouse and gyroscope, eased into one lean. At rest the card is still:
+  // an idle sway and a moving foil gradient made the hairline name flicker.
   useEffect(() => {
     const el = lean.current;
     const box = stage.current;
@@ -147,31 +145,22 @@ export default function BusinessCard({
     let last = 0;
     let x = 0;
     let y = 0;
-    const start = performance.now();
 
     const tick = (now: number) => {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
-      const seconds = (now - start) / 1000;
-      const swayX = SWAY.x * Math.sin((seconds / SWAY.periodX) * 2 * Math.PI);
-      const swayY = SWAY.y * Math.sin((seconds / SWAY.periodY) * 2 * Math.PI + 1);
-
       // A mouse holds the lean until it leaves; the gyroscope counts while it keeps reporting.
       const input = leanInput.current;
       const live = input && (input.source === "mouse" || now - input.at < 1200) ? input : null;
-      // A mouse is followed exactly; a phone keeps some sway, so it still breathes lying on a table.
-      const swayShare = !live ? 1 : live.source === "gyro" ? 0.4 : 0;
-      const tx = clamp((live?.x ?? 0) + swayX * swayShare);
-      const ty = clamp((live?.y ?? 0) + swayY * swayShare);
+      const tx = clamp(live?.x ?? 0);
+      const ty = clamp(live?.y ?? 0);
 
-      // Time-based easing: quick behind a hand, slow when returning to the sway.
+      // Time-based easing: quick behind a hand, slow when returning to rest.
       const ease = 1 - Math.exp(-dt / (live ? 0.08 : 0.6));
       x += (tx - x) * ease;
       y += (ty - y) * ease;
-      el.style.setProperty("--lean-x", x.toFixed(4));
-      el.style.setProperty("--lean-y", y.toFixed(4));
-      // The foil's catch-light slides along the name as the card leans.
-      foil.current?.setAttribute("gradientTransform", `translate(${(x * 0.35).toFixed(4)} 0)`);
+      el.style.setProperty("--lean-x", x.toFixed(3));
+      el.style.setProperty("--lean-y", y.toFixed(3));
       el.toggleAttribute("data-leaning", live !== null);
       frame = requestAnimationFrame(tick);
     };
@@ -563,7 +552,7 @@ export default function BusinessCard({
 
                 <div className={styles.photo}>
                   <Image
-                    src="/card/atilla.webp"
+                    src="/card/atilla-portrait.webp"
                     alt={t("card_photo_alt")}
                     fill
                     priority={standalone}
@@ -580,7 +569,7 @@ export default function BusinessCard({
                     <Name className={styles.name}>
                       <BrandWordmark className={styles.wordmark} fill="url(#card-foil)">
                         <defs>
-                          <linearGradient ref={foil} id="card-foil" x1="0" y1="0" x2="1" y2="0.4" spreadMethod="reflect">
+                          <linearGradient id="card-foil" x1="0" y1="0" x2="1" y2="0.4" spreadMethod="reflect">
                             <stop offset="0" className={styles.foilDeep} />
                             <stop offset="0.28" className={styles.foilLight} />
                             <stop offset="0.46" className={styles.foilShine} />

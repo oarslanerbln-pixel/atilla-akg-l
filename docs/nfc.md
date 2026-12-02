@@ -11,7 +11,7 @@ kartvizit açılır. Uygulama gerekmez; iPhone'da da Android'de de çalışır.
   bir adres yazılıyor.
 - **PVC ya da ahşap kart:** tek başına 1–3 €. Kartın üzerine kartvizit
   tasarımını bastırabilirsin (`public/brand/` içindeki logolar,
-  `public/card/atilla.webp` portresi).
+  `public/card/atilla-portrait.webp` portresi).
 - **Metal kart:** sıradan çip metal üzerinde çalışmaz. Mutlaka
   **"on-metal" / "anti-metal" NFC** yazan bir kart al.
 - **Telefon kılıfı sticker'ı:** aynı şekilde "on-metal" olanı seç.
