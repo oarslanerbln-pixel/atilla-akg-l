@@ -1,5 +1,5 @@
 /* The digital business card, on /card and in the portfolio: ink front with
-   the lounge portrait and gold foil, porcelain back with the QR code.
+   the portrait and gold foil, porcelain back with the QR code.
    Everything on the card is sized in cqi (the card's own width), so it holds
    its proportions from a 280 px phone card to the 376 px desktop one. A page
    may set --card-w to size it; otherwise it takes the screen's width. */
@@ -76,10 +76,11 @@
 }
 
 /* The lean, -1 to 1 on each axis, written every frame by BusinessCard's
-   loop (sway, mouse, gyroscope), which does its own easing. */
+   loop (mouse, gyroscope), which does its own easing. */
 .lean {
   --lean-x: 0;
   --lean-y: 0;
+  will-change: transform;
   transform: rotateX(calc(var(--lean-y) * -6deg)) rotateY(calc(var(--lean-x) * 8deg));
 }
 
@@ -179,7 +180,7 @@
 
 .photoImage {
   object-fit: cover;
-  object-position: 53% 26%;
+  object-position: 50% 12%;
 }
 
 /* A dusk at the top for the eyebrow, and the photo sinking into ink below. */
@@ -192,8 +193,8 @@
     linear-gradient(
       to top,
       var(--bg-ink) 0%,
-      color-mix(in srgb, var(--bg-ink) 72%, transparent) 20%,
-      transparent 52%
+      color-mix(in srgb, var(--bg-ink) 72%, transparent) 12%,
+      transparent 32%
     );
 }
 
@@ -440,11 +441,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Foil catching the light as the card leans. */
+/* Foil catching the light as the card leans. Below the type (z-index 2):
+   blended over it every frame, the thin letters flickered. */
 .sheen {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 1;
   background: linear-gradient(
     115deg,
     transparent 36%,
@@ -462,11 +464,11 @@
 
 /* A holographic film over the front: gold, the brand's teal and porcelain
    drifting across the card as it leans, as a foil-stamped card does under a
-   lamp. Faint while the card sways, fuller behind a hand. */
+   lamp. Faint at rest, fuller behind a hand. */
 .holo {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 1;
   background: linear-gradient(
     125deg,
     transparent 20%,
@@ -492,7 +494,7 @@
   opacity: 0.9;
 }
 
-/* The foil glimmers while the card sways, and catches the full light behind a hand. */
+/* The foil glimmers at rest, and catches the full light behind a hand. */
 .lean[data-alive] .sheen {
   opacity: 0.7;
 }
@@ -504,7 +506,7 @@
 .glint {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 1;
   background: linear-gradient(
     105deg,
     transparent 30%,

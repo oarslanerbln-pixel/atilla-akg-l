@@ -135,7 +135,7 @@ export default function ContactPage({ wallet }: { wallet: WalletOptions }) {
           >
             <span className={`${styles.ring} ${calm ? "" : styles.ringDraw}`} aria-hidden="true" />
             <Image
-              src="/card/portrait.jpg"
+              src="/card/contact-portrait.jpg"
               alt={t("contact_portrait_alt")}
               width={360}
               height={360}

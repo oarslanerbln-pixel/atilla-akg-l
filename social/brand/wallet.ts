@@ -43,12 +43,7 @@ async function main() {
   const googleLogo = Buffer.from(markSvg(2, REVERSE, { tile: { fill: INK_GROUND, rx: 0, pad: 18 } }));
   await sharp(googleLogo, { density: 600 }).resize(660, 660).png().toFile(join(GOOGLE, "google-logo.png"));
 
-  // Google hero: the lounge portrait as a 1032 × 336 banner, his face in the upper third.
-  await sharp(join(ROOT, "public", "card", "atilla.webp"))
-    .resize({ width: 1032 })
-    .extract({ left: 0, top: 36, width: 1032, height: 336 })
-    .jpeg({ quality: 82, mozjpeg: true })
-    .toFile(join(GOOGLE, "google-hero.jpg"));
+  // Google hero (google-hero.jpg) is made by hand: the portrait on ink, 1032 × 336.
 }
 
 main();

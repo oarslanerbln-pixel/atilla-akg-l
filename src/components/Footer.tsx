@@ -90,6 +90,10 @@ export default function Footer() {
                 <Link href="/impressum">{t('footer_imprint')}</Link>
                 <span aria-hidden="true">·</span>
                 <Link href={pagePath("privacy", activeLang)}>{t('footer_privacy')}</Link>
+                {/* Barbarossa Games is reached from down here only, not from
+                    the navbar (owner's wish, December 2026). */}
+                <span aria-hidden="true">·</span>
+                <Link href={pagePath("games", activeLang)}>{t('footer_games')}</Link>
               </div>
 
               {/* Each language has its own address (see lib/locales.ts). The

@@ -174,8 +174,8 @@ story moving. A separate package (`social/motion/package.json`), excluded from t
 ## 🪪 Digital business card (/card)
 `/card`, `/card/en`, `/card/tr`, and the same card (`BusinessCard`) as a
 section of the portfolio between FAQ and Contact (`#card`; the floating
-WhatsApp button steps aside over it). One flip card. Front: the lounge portrait
-(`public/card/atilla.webp`), the wordmark in gold foil, WhatsApp, Instagram
+WhatsApp button steps aside over it). One flip card. Front: the portrait
+(`public/card/atilla-portrait.webp`), the wordmark in gold foil, WhatsApp, Instagram
 and the website as links. Back: one QR code, by default the contact page
 (`/c`, `/c/en`, `/c/tr`, `ContactPage.tsx`): what a scan opens on the other
 person's phone is not the card again but the contact, made to be kept: the
@@ -208,8 +208,9 @@ code at the website, WhatsApp or Instagram instead. Below: "Save contact"
   H, brand mark in the centre. Modules are drawn connected with round ends:
   separate dots with gaps failed to decode once rendered sharp (2×, 3×).
   Check every code decodes after changing the drawing.
-- **It is alive while on screen:** one requestAnimationFrame loop eases a
-  slow idle sway, the mouse (held while it hovers) and, on touch screens,
+- **It is alive while on screen:** one requestAnimationFrame loop (at rest the
+  card is still: an idle sway made the thin type flicker) eases
+  the mouse (held while it hovers) and, on touch screens,
   the gyroscope (iOS asks on the first tap that turns the card) into
   `--lean-x/-y`. The loop stops off screen, in a background tab and under
   `usePrefersCalm()`. While the QR side faces the front, a Screen Wake Lock
