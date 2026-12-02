@@ -18,13 +18,13 @@ export const altstadt = {
    */
   checkout: null as string | null,
   /**
-   * Final prices in euro, as the checkout charges them. PLACEHOLDER: these are
-   * the proposed figures, not yet confirmed by the owner. Set to null to show
-   * no price at all. Never show a struck-through price (PAngV § 11).
+   * Final prices in euro, as the checkout charges them. Set by the owner on
+   * 2 December 2026. Set to null to show no price at all. Never show a
+   * struck-through price (PAngV § 11).
    * When the introductory price ends, remove `intro` and `introUntil` here and
    * the two "Einführungspreis" mentions in the copy below.
    */
-  price: { intro: 12, regular: 17, introUntil: "31.12.2026" } as {
+  price: { intro: 14.99, regular: 19.99, introUntil: "31.12.2026" } as {
     intro: number;
     regular: number;
     introUntil: string;
@@ -34,9 +34,13 @@ export const altstadt = {
 /** True once the guide can actually be bought from this page. */
 export const altstadtLive = altstadt.checkout !== null;
 
-/** "Einführungspreis 12 € bis 31.12.2026, danach 17 €", or null without a price. */
+/** A price the German way, with a non-breaking space: "14,99 €", "12 €". */
+export const euro = (amount: number) =>
+  `${amount.toLocaleString("de-DE", { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 })}\u00a0€`;
+
+/** "Einführungspreis 14,99 € bis 31.12.2026, danach 19,99 €", or null without a price. */
 export const altstadtPriceLine = altstadt.price
-  ? `Einführungspreis ${altstadt.price.intro}\u00a0€ bis ${altstadt.price.introUntil}, danach ${altstadt.price.regular}\u00a0€`
+  ? `Einführungspreis ${euro(altstadt.price.intro)} bis ${altstadt.price.introUntil}, danach ${euro(altstadt.price.regular)}`
   : null;
 
 export const altstadtCopy = {

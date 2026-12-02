@@ -10,7 +10,7 @@ import BrandWordmark from "@/components/BrandWordmark";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePrefersCalm } from "@/hooks/usePrefersCalm";
 import { pagePath } from "@/lib/locales";
-import { altstadt, altstadtCopy as c, altstadtPriceLine } from "@/lib/altstadt";
+import { altstadt, altstadtCopy as c, altstadtPriceLine, euro } from "@/lib/altstadt";
 // The landing pages share one shell: top bar, sections, buttons, FAQ, closing
 // call, phone bar and legal footer are /punkte's. Only what this page adds
 // lives in its own stylesheet.
@@ -142,7 +142,7 @@ export default function AltstadtPage() {
                 {c.heroLead}
               </m.p>
               <m.div ref={actionsRef} className={shell.actions} {...rise(0.52)}>
-                <Buy className={shell.primary} label={price ? `${c.cta} · ${price.intro} €` : c.cta} />
+                <Buy className={shell.primary} label={price ? `${c.cta} · ${euro(price.intro)}` : c.cta} />
                 <a href="#innen" className={shell.secondary}>
                   {c.heroSecondary}
                   <ArrowDown size={14} aria-hidden="true" />
@@ -403,7 +403,7 @@ export default function AltstadtPage() {
       </main>
 
       <div className={shell.bar} data-visible={barVisible} inert={!barVisible}>
-        <span className={shell.barText}>{price ? `${c.barLabel} · ${price.intro} €` : c.barLabel}</span>
+        <span className={shell.barText}>{price ? `${c.barLabel} · ${euro(price.intro)}` : c.barLabel}</span>
         <Buy className={shell.barButton} />
       </div>
 
