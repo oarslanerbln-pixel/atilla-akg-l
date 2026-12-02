@@ -154,6 +154,12 @@ export default function AltstadtPage() {
               <m.p className={shell.facts} {...rise(0.62)}>
                 {c.heroFacts}
               </m.p>
+              {price && (
+                <m.p className={styles.priceBig} {...rise(0.66)}>
+                  <s>{euro(price.regular)}</s>
+                  <strong>{euro(price.intro)}</strong>
+                </m.p>
+              )}
               {altstadtPriceLine && (
                 <m.p className={styles.priceLine} {...rise(0.7)}>
                   {altstadtPriceLine}
@@ -396,6 +402,12 @@ export default function AltstadtPage() {
             </h2>
             <p className={shell.finalText}>{c.finalText}</p>
             <Buy className={shell.primary} />
+            {price && (
+              <p className={`${styles.priceBig} ${styles.priceBigFinal}`}>
+                <s>{euro(price.regular)}</s>
+                <strong>{euro(price.intro)}</strong>
+              </p>
+            )}
             {altstadtPriceLine && <p className={styles.finalPrice}>{altstadtPriceLine}</p>}
             <p className={shell.transparency}>{c.finalNote}</p>
           </m.div>

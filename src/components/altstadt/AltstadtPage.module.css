@@ -19,6 +19,39 @@
   color: var(--accent-gold-readable);
 }
 
+/* The regular price struck through, the introductory price beside it. The
+   sentence below always says what the struck price is. */
+.priceBig {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  line-height: 1.1;
+}
+
+.priceBig s {
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+  text-decoration-thickness: 1px;
+}
+
+.priceBig strong {
+  font-size: 1.9rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.priceBigFinal {
+  justify-content: center;
+  margin-top: 1.4rem;
+}
+
+.priceBigFinal + .finalPrice {
+  margin-top: 0.35rem;
+}
+
 .priceLine,
 .finalPrice {
   margin: 0;
@@ -358,6 +391,10 @@
 
 /* ---------- Tablet ---------- */
 @media (max-width: 900px) {
+  .priceBig {
+    justify-content: center;
+  }
+
   .benefits {
     grid-template-columns: minmax(0, 1fr);
     max-width: 560px;

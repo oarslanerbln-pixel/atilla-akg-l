@@ -19,8 +19,10 @@ export const altstadt = {
   checkout: null as string | null,
   /**
    * Final prices in euro, as the checkout charges them. Set by the owner on
-   * 2 December 2026. Set to null to show no price at all. Never show a
-   * struck-through price (PAngV § 11).
+   * 2 December 2026. Set to null to show no price at all.
+   * The regular price is shown struck through beside the introductory one
+   * (owner's decision, 2 December 2026), always with the sentence that says
+   * what it is: the price from 1 January on, not an earlier one.
    * When the introductory price ends, remove `intro` and `introUntil` here and
    * the two "Einführungspreis" mentions in the copy below.
    */
