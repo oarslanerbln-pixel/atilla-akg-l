@@ -1,6 +1,7 @@
 import { partners } from "@/lib/partners";
 import { brands } from "@/lib/brands";
 import { packages } from "@/lib/packages";
+import { altstadtLive } from "@/lib/altstadt";
 import { audience, contact, siteUrl, socialProfiles } from "@/lib/site";
 import { faq, plainAnswer } from "@/lib/faq";
 import { LANGUAGES, LANGUAGE_NAMES, pagePath } from "@/lib/locales";
@@ -51,6 +52,9 @@ export function GET() {
     ),
     `- [The Travel Creator Roadmap, e-book (Deutsch)](${absolute("/roadmap")})`,
     `- [Punkte-Check and Das Punkte-System: collecting and redeeming points and miles in Germany (Deutsch)](${absolute("/punkte")})`,
+    ...(altstadtLive
+      ? [`- [Altstädte Deutschland, Band 1: a PDF guide to 12 German old towns (Deutsch)](${absolute("/altstadt")})`]
+      : []),
     "",
     "## Audience",
     `- Instagram: ${number.format(audience.followers.instagram)} followers (${socialProfiles.instagram})`,

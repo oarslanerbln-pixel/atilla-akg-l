@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
+import { altstadtLive } from "@/lib/altstadt";
 import { HTML_LANG, LANGUAGES, pagePath, type LocalizedPage } from "@/lib/locales";
 
 const absolute = (path: string) => new URL(path, siteUrl).href;
@@ -44,5 +45,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    // The Altstadt guide is listed once it can be bought (src/lib/altstadt.ts).
+    ...(altstadtLive
+      ? [
+          {
+            url: absolute("/altstadt"),
+            lastModified,
+            changeFrequency: "monthly" as const,
+            priority: 0.7,
+          },
+        ]
+      : []),
   ];
 }
