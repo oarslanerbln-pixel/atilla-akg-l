@@ -98,6 +98,33 @@ export default function PrivacyTurkish() {
         sunulmasına hizmet eder.
       </p>
 
+      <p id="weltkarte">
+        <strong>Dünya haritam</strong> (<code>/weltkarte</code>), işaretlediğiniz
+        ülke ve yerleri, istek listenizi, dili ve seçtiğiniz görünümü tarayıcınızın
+        yerel belleğinde tutar; haritanın dosyalarını da internetsiz kullanım
+        için orada saklar. Bu da yalnızca istediğiniz işleve hizmet eder (TDDDG
+        m. 25/2-2). Başlangıçta bunların hiçbiri iletilmez.
+      </p>
+      <p>
+        Ancak haritada “Şimdi yedekle” veya “Evet, sakla” düğmesine dokunduğunuzda
+        işaretlediğiniz ülke ve yerler, istek listesi ve son değişikliğin zamanı
+        Supabase&apos;in Frankfurt am Main&apos;daki veri tabanına kaydedilir
+        (Supabase için bkz. 9. bölüm); bu sırada IP adresiniz teknik nedenle
+        Supabase&apos;e iletilir. Size, haritayı açmaya, değiştirmeye ve silmeye
+        yarayan gizli bir bağlantı verilir. Ad veya e-posta adresi sorulmaz;
+        bağlantının yalnızca özet değeri (hash) saklanır. Hukuki dayanak, bu
+        işlevi siz istediğiniz için GDPR m. 6/1-b&apos;dir. Yedeği haritanın
+        içinden her zaman silebilirsiniz; ayrıca bkz. 13. bölüm.
+      </p>
+
+      <p>
+        Arkadaşlarla karşılaştırma için harita, oraya yazdığınız adı, rastgele
+        bir kimliği ve sıralama kayıtlarını yalnızca tarayıcınızda saklar.
+        Adınız, bu kimlik, ülkeleriniz ve yer sayınız, kendinizin gönderdiği
+        bağlantının tarayıcı tarafından sunucuya iletilmeyen kısmında yer alır.
+        Bağlantıyı alan kişi bu bilgileri görebilir.
+      </p>
+
       <h2>5. Harici kaynak yok</h2>
       <p>
         Yazı tipleri, videolar, görseller ve simgeler yalnızca kendi
@@ -154,6 +181,15 @@ export default function PrivacyTurkish() {
         Otomatik toplu gönderimleri önlemek için IP adresi başına gönderim
         sayısı kısa süreliğine çalışma belleğinde sınırlandırılır. Bu bilgi
         kalıcı olarak saklanmaz ve değerlendirilmez.
+      </p>
+
+      <p>
+        Dünya haritasında (<code>/weltkarte</code>) bir grup gezisine bağlayıcı
+        olmadan ilgi bildirdiğinizde de aynısı geçerlidir: ayrıca gezi yeri ve
+        kişi sayısı iletilir. Bu bilgileri yalnızca o grup gezisi hakkında
+        sizinle iletişim kurmak için kullanırım; onayınızı geri çektiğinizde ya
+        da gezi artık planlanmadığında silerim. İlgi bildirdiğinizi harita
+        tarayıcınızda hatırlar.
       </p>
 
       <h2>7. E-posta veya telefonla iletişim</h2>
@@ -245,6 +281,17 @@ export default function PrivacyTurkish() {
         GDPR m. 6/1-f&apos;dir; meşru menfaat komisyonların hesaplanmasıdır.
         Yönlendirmeden sonra ilgili sağlayıcının gizlilik politikası geçerlidir;
         sağlayıcı kendi çerezlerini kullanabilir.
+      </p>
+
+      <p>
+        Dünya haritasında (<code>/weltkarte</code>) reklam olarak işaretlenmiş
+        bağlantılar doğrudan GetYourGuide&apos;a, CHECK24&apos;e, financeAds ortaklık
+        ağı üzerinden American Express&apos;e ve eSIMurg eSIM
+        mağazasına gider. Tarayıcınız oraya ancak dokunduğunuzda bağlanır; yalnızca partner
+        kimliğim ya da ziyaretin dünya haritasından geldiği bilgisi aktarılır,
+        hangi ülkeleri işaretlediğiniz aktarılmaz. GetYourGuide uygulamasına giden
+        bağlantı, bir kurulumun benim tavsiyeme bağlanabilmesi için
+        GetYourGuide&apos;ın kullandığı ölçüm hizmeti Adjust üzerinden geçer.
       </p>
 
       <h2>11. E-kitap satın alma (Tentary)</h2>
@@ -368,6 +415,12 @@ export default function PrivacyTurkish() {
         yalnızca anonim tıklama sayısı kalır.
       </p>
 
+      <p>
+        Dünya haritasının çevrimiçi yedekleri (4. bölüm) siz silene kadar
+        saklanır. 24 ay boyunca değiştirilmeyen yedekler, bundan sonra yeni bir
+        yedek oluşturulduğunda silinir.
+      </p>
+
       <h2>14. Veri verme yükümlülüğü, otomatik karar verme yok</h2>
       <p>
         Kişisel veri vermek için yasal ya da sözleşmesel bir yükümlülüğünüz
@@ -419,7 +472,7 @@ export default function PrivacyTurkish() {
 
       <h2>17. Tarih ve dil seçenekleri</h2>
       <p>
-        Kasım 2026 itibarıyla. Bu politika web sitesinin teknik durumunu
+        Aralık 2026 itibarıyla. Bu politika web sitesinin teknik durumunu
         açıklar ve kullanılan hizmetler değiştiğinde güncellenir. Almanca,
         İngilizce ve Türkçe olarak mevcuttur; bağlayıcı olan Almanca metindir.
       </p>

@@ -99,6 +99,35 @@ export default function PrivacyEnglish() {
         entry serves solely to provide the page you requested.
       </p>
 
+      <p id="weltkarte">
+        <strong>My world map</strong> (<code>/weltkarte</code>) remembers the
+        countries and places you mark, your wish list, the language and the chosen view in
+        your browser&apos;s local storage, and keeps the map&apos;s files there
+        for use without internet. This, too, only serves the function you
+        requested (Section 25(2) no. 2 TDDDG). None of it is transmitted at
+        first.
+      </p>
+      <p>
+        Only when you tap “Back up now” or “Yes, keep it” there are your marked
+        countries and places, the wish list and the time of the last change
+        stored in a database at Supabase in Frankfurt am Main (for Supabase see
+        section 9); for technical reasons your IP address is transmitted to
+        Supabase in the process. You receive a secret link with which the map
+        can be opened, changed and deleted. No name or email address is asked
+        for; only a hash of the link is stored. The legal basis is
+        Art. 6(1)(b) GDPR, as you request this function. You can delete the
+        backup in the map itself at any time; see also section 13.
+      </p>
+
+      <p>
+        For comparing with friends, the map stores the first name you enter
+        there, a random identifier and the ranking entries in your browser
+        only. Your name, this identifier, your countries and the number of your
+        places are part of the link that you send yourself, in the part of the
+        link that the browser does not transmit to the server. Anyone who
+        receives the link can see this information.
+      </p>
+
       <h2>5. No external resources</h2>
       <p>
         Fonts, videos, images and icons are delivered exclusively from my own
@@ -156,6 +185,15 @@ export default function PrivacyEnglish() {
         To prevent automated mass submissions, the number of submissions per
         IP address is briefly limited in working memory. This information is
         not stored permanently and not analysed.
+      </p>
+
+      <p>
+        The same applies when you register non-binding interest in a group trip
+        in the world map (<code>/weltkarte</code>): the destination and the
+        number of people are transmitted as well. I use this information only
+        to contact you about that group trip and delete it when you withdraw
+        your consent or the trip is no longer planned. The map remembers in
+        your browser that you registered interest.
       </p>
 
       <h2>7. Contact by email or phone</h2>
@@ -249,6 +287,19 @@ export default function PrivacyEnglish() {
         interest lies in settling commissions. After the redirect, the privacy
         policy of the provider concerned applies, and it may set its own
         cookies.
+      </p>
+
+      <p>
+        In the world map (<code>/weltkarte</code>) the links marked as
+        advertising lead directly to GetYourGuide, to CHECK24, through the
+        affiliate network financeAds to American Express, and to the eSIM
+        shop eSIMurg.
+        Your browser only connects to them when you tap a link; all that is
+        passed on is my partner ID or the note that the visit comes from the
+        world map, not which countries you have marked. The link to the
+        GetYourGuide app runs through the measurement service Adjust, which
+        GetYourGuide uses so that an installation can be attributed to my
+        recommendation.
       </p>
 
       <h2>11. Buying the e-book (Tentary)</h2>
@@ -369,6 +420,12 @@ export default function PrivacyEnglish() {
         the anonymous click count remains.
       </p>
 
+      <p>
+        Online backups of the world map (section 4) are kept until you delete
+        them. Backups that have not been changed for 24 months are deleted as
+        soon as a new backup is created after that.
+      </p>
+
       <h2>14. Obligation to provide data, no automated decision-making</h2>
       <p>
         You are under no statutory or contractual obligation to provide
@@ -422,7 +479,7 @@ export default function PrivacyEnglish() {
 
       <h2>17. Date and language versions</h2>
       <p>
-        As of November 2026. This policy describes the technical state of this
+        As of December 2026. This policy describes the technical state of this
         website and is updated as soon as the services used change. It is
         available in German, English and Turkish; the German version is
         binding.

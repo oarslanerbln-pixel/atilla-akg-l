@@ -18,7 +18,8 @@ export const metadata: Metadata = {
  * business card (contact file, Apple Wallet pass, Google Wallet link), the
  * partner-link replies on Instagram (src/lib/concierge with CONCIERGE_AI off),
  * partner links (/go/<id>), the e-book checkout on Tentary (/roadmap) and
- * Atilla's social media profiles.
+ * Atilla's social media profiles. The travel map (/weltkarte) keeps its marks
+ * in localStorage and, only on request, in Supabase (section 4).
  *
  * This German text is binding; /datenschutz/en and /datenschutz/tr translate
  * it section by section, so every change here is made in all three files.
@@ -108,6 +109,36 @@ export default function Datenschutz() {
         dient.
       </p>
 
+      <p id="weltkarte">
+        <strong>Meine Weltkarte</strong> (<code>/weltkarte</code>) merkt sich
+        die Länder und Orte, die Sie markieren, Ihre Wunschliste, die Sprache
+        und die gewählte Ansicht im lokalen Speicher Ihres Browsers und legt die
+        Dateien der Karte dort für die Nutzung ohne Internet ab. Auch das
+        dient nur der von Ihnen gewünschten Funktion (§ 25 Abs. 2 Nr. 2
+        TDDDG). Übertragen wird davon zunächst nichts.
+      </p>
+      <p>
+        Erst wenn Sie dort „Jetzt sichern“ oder „Ja, behalten“ antippen, werden Ihre markierten
+        Länder und Orte, die Wunschliste und der Zeitpunkt der letzten Änderung
+        in einer Datenbank bei Supabase in Frankfurt am Main gespeichert (zu
+        Supabase siehe Abschnitt 9); dabei wird Ihre IP-Adresse technisch
+        bedingt an Supabase übertragen. Sie erhalten einen geheimen Link, mit
+        dem sich die Karte öffnen, ändern und löschen lässt. Name oder
+        E-Mail-Adresse werden nicht abgefragt, gespeichert wird nur ein
+        Prüfwert des Links. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da
+        Sie diese Funktion anfordern. Löschen können Sie die Sicherung
+        jederzeit in der Karte selbst; siehe auch Abschnitt 13.
+      </p>
+
+      <p>
+        Für den Vergleich mit Freunden speichert die Karte den Vornamen, den
+        Sie dort eingeben, eine zufällige Kennung und die Ranglisteneinträge
+        nur in Ihrem Browser. Ihr Name, diese Kennung, Ihre Länder und die Zahl
+        Ihrer Orte stehen in dem Link, den Sie selbst verschicken; in dem Teil
+        des Links, den der Browser nicht an den Server überträgt. Wer den Link
+        erhält, kann diese Angaben sehen.
+      </p>
+
       <h2>5. Keine externen Ressourcen</h2>
       <p>
         Schriften, Videos, Bilder und Symbole werden ausschließlich vom eigenen
@@ -169,6 +200,15 @@ export default function Datenschutz() {
         Zur Abwehr automatisierter Massenzusendungen wird die Anzahl der
         Absendungen je IP-Adresse kurzzeitig im Arbeitsspeicher begrenzt. Diese
         Angabe wird nicht dauerhaft gespeichert und nicht ausgewertet.
+      </p>
+
+      <p>
+        Dasselbe gilt, wenn Sie in der Weltkarte (<code>/weltkarte</code>)
+        unverbindlich Interesse an einer Gruppenreise melden: Zusätzlich werden
+        das Reiseziel und die Personenzahl übermittelt. Ich verwende die Angaben
+        nur, um Sie zu dieser Gruppenreise zu kontaktieren, und lösche sie, wenn
+        Sie widerrufen oder die Reise nicht weiter geplant wird. Dass Sie
+        Interesse gemeldet haben, merkt sich die Karte in Ihrem Browser.
       </p>
 
       <h2>7. Kontakt per E-Mail oder Telefon</h2>
@@ -270,6 +310,18 @@ export default function Datenschutz() {
         Interesse liegt in der Abrechnung der Provisionen. Nach der
         Weiterleitung gilt die Datenschutzerklärung des jeweiligen Anbieters,
         der dabei eigene Cookies setzen kann.
+      </p>
+
+      <p>
+        In der Weltkarte (<code>/weltkarte</code>) führen die als Anzeige
+        gekennzeichneten Links direkt zu GetYourGuide, zu CHECK24, über das
+        Partnernetzwerk financeAds zu American Express und zum
+        eSIM-Shop eSIMurg. Erst beim Antippen stellt Ihr Browser eine Verbindung dorthin
+        her; übergeben wird dabei nur meine Partnerkennung bzw. der Hinweis,
+        dass der Aufruf von der Weltkarte kommt, nicht, welche Länder Sie
+        markiert haben. Der Link zur GetYourGuide-App läuft über den
+        Messdienst Adjust, den GetYourGuide einsetzt, damit eine Installation
+        meiner Empfehlung zugeordnet werden kann.
       </p>
 
       <h2>11. Kauf des E-Books (Tentary)</h2>
@@ -393,6 +445,12 @@ export default function Datenschutz() {
         entfällt mit dieser; übrig bleibt nur die anonyme Zahl der Klicks.
       </p>
 
+      <p>
+        Online-Sicherungen der Weltkarte (Abschnitt 4) bleiben gespeichert, bis
+        Sie sie löschen. Sicherungen, die 24 Monate nicht geändert wurden,
+        werden gelöscht, sobald danach eine neue Sicherung angelegt wird.
+      </p>
+
       <h2>14. Pflicht zur Bereitstellung, keine automatisierte Entscheidung</h2>
       <p>
         Sie sind weder gesetzlich noch vertraglich verpflichtet,
@@ -447,7 +505,7 @@ export default function Datenschutz() {
 
       <h2>17. Stand und Sprachfassungen</h2>
       <p>
-        Stand: November 2026. Diese Erklärung beschreibt den technischen Stand
+        Stand: Dezember 2026. Diese Erklärung beschreibt den technischen Stand
         dieser Website und wird angepasst, sobald sich eingesetzte Dienste
         ändern. Sie liegt auch auf Englisch und Türkisch vor; maßgeblich ist
         die deutsche Fassung.
