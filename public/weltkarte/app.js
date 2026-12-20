@@ -43,7 +43,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=33`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=34`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -73,6 +73,11 @@ let letzter = null;
 const WOLKE = {url: 'https://juzqurkpphkvjkfjjgtd.supabase.co/rest/v1/rpc/', key: 'sb_publishable_9Pc4o3SBfwygGcsz2ITq8g_oavyuZLf'};
 const HEIM = 'https://atillabarbarossa.com/weltkarte', heim = () => HEIM + (sp() === 'de' ? '' : '/' + sp());
 const nurVorschau = /claude/.test(location.hostname);   // dort sind Verbindungen nach außen gesperrt
+if (location.hostname === 'atillabarbarossa.com') {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va('beforeSend', e => ({...e, url: e.url.split(/[?#]/)[0]}));
+  const s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.append(s);
+}
 const CODE = /^[A-Za-z0-9_-]{22}$/;
 let code = null, wolkeTimer = null;
 try { code = localStorage.getItem('weltkarte.code'); if (!CODE.test(code || '')) code = null; } catch (e) {}
@@ -122,7 +127,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=33'), laden('daten/laender.json?v=33'), laden('daten/staedte.json?v=33'), laden('daten/gyg.json?v=33'), laden('daten/esim.json?v=33'), laden('daten/check24.json?v=33')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=34'), laden('daten/laender.json?v=34'), laden('daten/staedte.json?v=34'), laden('daten/gyg.json?v=34'), laden('daten/esim.json?v=34'), laden('daten/check24.json?v=34')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -395,7 +400,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=33');
+      const m = await import('./globus.js?v=34');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
@@ -820,11 +825,42 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       <input readonly value="${esc(sicherLink())}" id="slink" aria-label="${t`Sicherungslink`}">
       <a class="wa" href="https://wa.me/?text=${encodeURIComponent(t`Meine Weltkarte, nur für mich:` + ' ' + sicherLink())}" target="_blank" rel="noopener">${t`Mir per WhatsApp schicken`}</a><p class="klein">${t`Wähl in WhatsApp den Chat mit dir selbst.`}</p>
       <div class="knoepfe"><button data-d="senden">${t`Anders senden`}</button><button data-d="kopieren">${t`Kopieren`}</button></div>
+      ${eForm(true)}
       <button class="leise" data-d="loeschen">${t`Online-Sicherung löschen`}</button>`
     : `<h2>${t`Karte sichern`}</h2><p>${t`Im Moment liegt deine Karte nur in diesem Browser. Mit einer Sicherung geht sie nicht verloren, und du öffnest sie auch auf anderen Geräten.`}</p>
-      <p>${t`Ohne Konto und ohne E-Mail: Du bekommst einen geheimen Link. Online gespeichert werden nur deine markierten Länder und Orte und deine Wunschliste.`}</p>
-      <div class="knoepfe"><button class="haupt" data-d="anlegen">${t`Jetzt sichern`}</button></div><p class="klein">${DS()}</p>`);
+      ${eForm(false)}
+      <p class="klein oder">${t`Oder ohne E-Mail, nur mit geheimem Link:`}</p><div class="knoepfe"><button data-d="anlegen">${t`Nur Link holen`}</button></div>
+      <button class="leise" data-d="login">${t`Schon eine Karte? Link per E-Mail holen`}</button>
+      <p class="klein">${t`Online gespeichert werden nur deine markierten Länder und Orte und deine Wunschliste.`} ${DS()}</p>`);
   }
+  // E-Mail-Anmeldung ohne Passwort: der Link kommt per Mail (Webseite: /api/weltkarte/konto). News nur mit Bestätigung in der Mail.
+  const eFeld = () => `<input name="email" type="email" required maxlength="254" placeholder="${t`Deine E-Mail`}" aria-label="${t`Deine E-Mail`}" autocomplete="email">
+      <input name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="falle">`;
+  const eForm = gesichert => `<form id="eform"><p><b>${gesichert ? t`Link auch per E-Mail bekommen` : t`Mit E-Mail sichern`}</b><br>${t`Du bekommst deinen Link per Mail und holst ihn dir auf jedem neuen Gerät wieder. Ohne Passwort.`}</p>${eFeld()}
+      <label><input type="checkbox" name="news"> <span>${t`Schick mir auch Reise-News: Gruppenreisen, Rabattcodes und neue Videos. Abmelden geht jederzeit.`}</span></label>
+      <div class="knoepfe"><button class="haupt" type="submit">${gesichert ? t`Per E-Mail schicken` : t`Mit E-Mail sichern`}</button></div><p class="klein" id="efehler" role="alert"></p></form>`;
+  const postfach = (text, news) => dialog(`<h2>${t`Schau in dein Postfach`}</h2><p>${text}</p>${news ? `<p>${t`Bitte bestätige in der Mail noch die Reise-News, sonst bekommst du keine.`}</p>` : ''}<p class="klein">${t`Nichts angekommen? Schau auch im Spam-Ordner nach.`}</p><div class="knoepfe"><button class="haupt" data-d="zu">${t`Weiter`}</button></div>`);
+  const konto = daten => fetch('/api/weltkarte/konto', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({sprache: sp(), ...daten})});
+  async function eSenden(f, anmelden) {
+    const d = new FormData(f), k = f.querySelector('[type=submit]'), fe = f.querySelector('#efehler'), alt = k.textContent, news = !!d.get('news');
+    if (nurVorschau) { fe.textContent = t`Nur Vorschau: Senden geht erst auf der Webseite.`; return; }
+    k.disabled = true; k.textContent = t`Wird gesendet …`; fe.textContent = '';
+    try {
+      if (!anmelden) { if (code) await wolkeJetzt(); else if (!(await anlegenCode())) throw new Error('sichern'); }
+      const a = await konto(anmelden ? {aktion: 'anmelden', email: d.get('email'), company: d.get('company')} : {aktion: 'sichern', email: d.get('email'), code, news, company: d.get('company')});
+      if (a.status === 429) throw new Error('oft');
+      if (a.status === 400) throw new Error('adresse');
+      if (!a.ok) throw new Error(a.status);
+      const j = await a.json().catch(() => ({}));
+      if (anmelden) postfach(t`Wenn es zu dieser E-Mail eine Karte gibt, ist der Link jetzt unterwegs.`);
+      else { schreib('weltkarte.mail', 1); postfach(j.ergebnis === 'vorhanden' ? t`Zu dieser E-Mail gibt es schon eine Karte. Öffne den Link aus der Mail hier auf diesem Gerät, dann kommen beide Karten zusammen.` : t`Wir haben dir deinen Link geschickt. Damit öffnest du deine Karte auf jedem Gerät.`, news); }
+    } catch (x) {
+      k.disabled = false; k.textContent = alt;
+      fe.textContent = x.message === 'oft' ? t`Gerade zu viele Mails an diese Adresse. Bitte in einer Stunde noch einmal.` : x.message === 'adresse' ? t`Bitte prüf deine E-Mail-Adresse.` : t`Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.`;
+    }
+  }
+  const dialogLogin = () => dialog(`<h2>${t`Link per E-Mail holen`}</h2><p>${t`Gib die E-Mail ein, mit der du deine Karte gesichert hast. Wir schicken dir den Link noch einmal.`}</p>
+      <form id="lform">${eFeld()}<div class="knoepfe"><button class="haupt" type="submit">${t`Link schicken`}</button></div><p class="klein" id="efehler" role="alert"></p></form>`);
   // Einmal nach dem fünften Land fragen, aber erst, wenn kurz nichts mehr angetippt wurde
   let frageTimer = null;
   function behaltenFragen() {
@@ -834,7 +870,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       if (code || !$('#dialog').hidden || !$('#bild').hidden) return;
       schreib('weltkarte.gefragt', 1);
       dialog(`<h2>${t`Willst du deine Karte behalten?`}</h2><p>${t`Im Moment liegt sie nur in diesem Browser. Hol dir deinen persönlichen Link und schick ihn dir per WhatsApp. Damit öffnest du deine Karte überall, ohne Konto.`}</p>
-        <div class="knoepfe"><button class="haupt" data-d="anlegen">${t`Ja, behalten`}</button><button data-d="zu">${t`Später`}</button></div><p class="klein">${t`Online gespeichert werden nur deine markierten Länder und Orte und deine Wunschliste.`} ${DS()}</p>`);
+        <div class="knoepfe"><button class="haupt" data-d="sichernzeigen">${t`Ja, behalten`}</button><button data-d="zu">${t`Später`}</button></div><p class="klein">${t`Online gespeichert werden nur deine markierten Länder und Orte und deine Wunschliste.`} ${DS()}</p>`);
     }, 2500);
   }
   function dialogApp() {
@@ -874,11 +910,17 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     if (d === 'kopieren') { try { await navigator.clipboard.writeText(sicherLink()); toast(t`Link kopiert`); } catch (x) { $('#slink').select(); toast(t`Bitte den markierten Link kopieren`); } }
     if (d === 'senden') { try { await navigator.share({title: t`Meine Weltkarte (Sicherung)`, url: sicherLink()}); } catch (x) { if (x.name !== 'AbortError') { try { await navigator.clipboard.writeText(sicherLink()); toast(t`Link kopiert`); } catch (y) { $('#slink').select(); } } } }
     if (d === 'loeschen') dialog(`<h2>${t`Sicherung löschen?`}</h2><p>${t`Die Online-Sicherung wird endgültig gelöscht, der Link geht dann nicht mehr. Auf diesem Gerät bleibt deine Karte.`}</p><div class="knoepfe"><button class="haupt" data-d="weg">${t`Endgültig löschen`}</button><button data-d="zurueck">${t`Behalten`}</button></div>`);
-    if (d === 'zurueck') dialogSichern();
-    if (d === 'weg') { clearTimeout(wolkeTimer); wolkeTimer = null; try { await ruf('loeschen', {code}); merkeCode(null); status(); $('#dialog').hidden = true; toast(t`Online-Sicherung gelöscht`); } catch (x) { toast(t`Löschen ging gerade nicht. Bitte später noch einmal.`); } }
+    if (d === 'zurueck' || d === 'sichernzeigen') dialogSichern();
+    if (d === 'login') dialogLogin();
+    if (d === 'weg') { clearTimeout(wolkeTimer); wolkeTimer = null; try { await ruf('loeschen', {code}); konto({aktion: 'loeschen', code}).catch(() => {}); merkeCode(null); status(); $('#dialog').hidden = true; toast(t`Online-Sicherung gelöscht`); } catch (x) { toast(t`Löschen ging gerade nicht. Bitte später noch einmal.`); } }
   });
-  $('#dialog').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'gform') gruppeSenden(e.target); });
+  $('#dialog').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'gform') gruppeSenden(e.target); if (e.target.id === 'eform' || e.target.id === 'lform') eSenden(e.target, e.target.id === 'lform'); });
   $('#status').addEventListener('click', dialogSichern);
+  const newsZurueck = new URLSearchParams(location.search).get('news');
+  if (newsZurueck) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    setTimeout(() => toast({ja: t`Danke! Deine Reise-News sind bestätigt.`, ab: t`Erledigt: Du bekommst keine Reise-News mehr.`, alt: t`Dieser Link wurde schon benutzt.`}[newsZurueck] || t`Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.`), 900);
+  }
 
   // ---------- Ereignisse ----------
   $('#inhalt').addEventListener('click', e => {

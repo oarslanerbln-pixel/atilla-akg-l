@@ -96,6 +96,18 @@ export default function Datenschutz() {
         Rechenzentrum in Frankfurt am Main.
       </p>
 
+            <p>
+        Für die Weltkarte (<code>/weltkarte</code>) nutze ich Vercel Web
+        Analytics, um zu zählen, wie oft sie aufgerufen wird. Dabei werden keine
+        Cookies gesetzt und nichts in Ihrem Browser gespeichert. Erfasst werden
+        die aufgerufene Adresse ohne den Teil nach „?“ oder „#“, die verweisende
+        Seite, Land, Browser, Betriebssystem und Gerätetyp. Wiederkehrende
+        Aufrufe erkennt Vercel nur über einen Prüfwert, der aus der Anfrage
+        gebildet und nach 24 Stunden verworfen wird; IP-Adressen werden dafür
+        nicht gespeichert. Rechtsgrundlage ist mein berechtigtes Interesse an
+        einer anonymen Reichweitenmessung (Art. 6 Abs. 1 lit. f DSGVO).
+      </p>
+
       <h2>4. Speicherung im Browser</h2>
       <p>
         Es werden keine Cookies gesetzt. Nach dem ersten Besuch legt die Seite
@@ -123,11 +135,31 @@ export default function Datenschutz() {
         in einer Datenbank bei Supabase in Frankfurt am Main gespeichert (zu
         Supabase siehe Abschnitt 9); dabei wird Ihre IP-Adresse technisch
         bedingt an Supabase übertragen. Sie erhalten einen geheimen Link, mit
-        dem sich die Karte öffnen, ändern und löschen lässt. Name oder
-        E-Mail-Adresse werden nicht abgefragt, gespeichert wird nur ein
-        Prüfwert des Links. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da
+        dem sich die Karte öffnen, ändern und löschen lässt. Name oder E-Mail-Adresse sind dafür nicht nötig, gespeichert wird nur ein Prüfwert des Links. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da
         Sie diese Funktion anfordern. Löschen können Sie die Sicherung
         jederzeit in der Karte selbst; siehe auch Abschnitt 13.
+      </p>
+
+      <p>
+        Wenn Sie die Karte „Mit E-Mail sichern“ oder sich den Link per E-Mail
+        holen, speichere ich Ihre E-Mail-Adresse verschlüsselt in derselben
+        Datenbank, zusammen mit dem verschlüsselten Sicherungslink, der
+        gewählten Sprache und der Zahl der Mails der letzten Stunde (gegen
+        Missbrauch). Die Mail mit Ihrem Link verschickt der Dienst Resend (siehe
+        Abschnitt 6). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da Sie
+        diese Funktion anfordern. Löschen Sie die Online-Sicherung in der Karte,
+        wird auch die E-Mail-Adresse gelöscht.
+      </p>
+
+      <p>
+        Setzen Sie dabei das Häkchen für Reise-News, erhalten Sie zunächst nur
+        eine Bestätigungsmail. Erst wenn Sie den Link darin anklicken, schicke
+        ich Ihnen gelegentlich E-Mails zu Gruppenreisen, Rabattcodes und neuen
+        Videos (Double-Opt-in). Gespeichert werden dafür auch die Zeitpunkte von
+        Anfrage, Bestätigung und Abmeldung. Rechtsgrundlage ist Ihre
+        Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 7 Abs. 2 Nr. 2 UWG). Sie
+        können sie jederzeit über den Link in jeder Mail oder mit einer
+        formlosen Nachricht widerrufen.
       </p>
 
       <p>
@@ -449,6 +481,12 @@ export default function Datenschutz() {
         Online-Sicherungen der Weltkarte (Abschnitt 4) bleiben gespeichert, bis
         Sie sie löschen. Sicherungen, die 24 Monate nicht geändert wurden,
         werden gelöscht, sobald danach eine neue Sicherung angelegt wird.
+      </p>
+
+      <p>
+        Die E-Mail-Adresse zur Weltkarte wird zusammen mit der Sicherung
+        gelöscht. Die Einwilligung in Reise-News und ihr Widerruf werden zum
+        Nachweis aufbewahrt, solange die Adresse gespeichert ist.
       </p>
 
       <h2>14. Pflicht zur Bereitstellung, keine automatisierte Entscheidung</h2>
