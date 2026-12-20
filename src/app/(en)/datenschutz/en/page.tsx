@@ -87,6 +87,17 @@ export default function PrivacyEnglish() {
         Frankfurt am Main, Germany.
       </p>
 
+            <p>
+        For the world map (<code>/weltkarte</code>) I use Vercel Web Analytics
+        to count how often it is opened. No cookies are set and nothing is
+        stored in your browser. Recorded are the address opened without the part
+        after “?” or “#”, the referring page, country, browser, operating system
+        and device type. Vercel recognises repeat visits only by a hash formed
+        from the request and discarded after 24 hours; IP addresses are not
+        stored for this. The legal basis is my legitimate interest in anonymous
+        audience measurement (Art. 6(1)(f) GDPR).
+      </p>
+
       <h2>4. Storage in your browser</h2>
       <p>
         No cookies are set. After your first visit, the site only stores one
@@ -113,10 +124,29 @@ export default function PrivacyEnglish() {
         stored in a database at Supabase in Frankfurt am Main (for Supabase see
         section 9); for technical reasons your IP address is transmitted to
         Supabase in the process. You receive a secret link with which the map
-        can be opened, changed and deleted. No name or email address is asked
-        for; only a hash of the link is stored. The legal basis is
+        can be opened, changed and deleted. No name or email address is needed for this; only a hash of the link is stored. The legal basis is
         Art. 6(1)(b) GDPR, as you request this function. You can delete the
         backup in the map itself at any time; see also section 13.
+      </p>
+
+      <p>
+        If you choose “Back up with e-mail” or request your link by e-mail, I
+        store your email address encrypted in the same database, together with
+        the encrypted backup link, the chosen language and the number of e-mails
+        in the last hour (against abuse). The e-mail with your link is sent by
+        the service Resend (see section 6). The legal basis is Art. 6(1)(b)
+        GDPR, as you request this function. If you delete the online backup in
+        the map, the email address is deleted as well.
+      </p>
+
+      <p>
+        If you also tick the box for travel news, you first receive only a
+        confirmation e-mail. Only once you click the link in it will I
+        occasionally send you e-mails about group trips, discount codes and new
+        videos (double opt-in). The times of the request, the confirmation and
+        any unsubscription are stored for this. The legal basis is your consent
+        (Art. 6(1)(a) GDPR, § 7(2) no. 2 UWG). You can withdraw it at any time
+        via the link in every e-mail or with an informal message.
       </p>
 
       <p>
@@ -424,6 +454,12 @@ export default function PrivacyEnglish() {
         Online backups of the world map (section 4) are kept until you delete
         them. Backups that have not been changed for 24 months are deleted as
         soon as a new backup is created after that.
+      </p>
+
+      <p>
+        The email address for the world map is deleted together with the backup.
+        Consent to travel news and its withdrawal are kept as proof for as long
+        as the address is stored.
       </p>
 
       <h2>14. Obligation to provide data, no automated decision-making</h2>

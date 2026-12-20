@@ -86,6 +86,17 @@ export default function PrivacyTurkish() {
         merkezinde çalışır.
       </p>
 
+            <p>
+        Dünya haritası (<code>/weltkarte</code>) için, ne sıklıkla açıldığını
+        saymak amacıyla Vercel Web Analytics kullanıyorum. Çerez kullanılmaz ve
+        tarayıcınızda hiçbir şey saklanmaz. Kaydedilenler: açılan adres (“?”
+        veya “#” sonrasındaki kısım olmadan), yönlendiren sayfa, ülke, tarayıcı,
+        işletim sistemi ve cihaz türü. Vercel tekrar eden ziyaretleri yalnızca
+        istekten oluşturulan ve 24 saat sonra silinen bir özet değerle tanır;
+        bunun için IP adresleri saklanmaz. Hukuki dayanak, anonim erişim
+        ölçümündeki meşru menfaatimdir (GDPR m. 6/1-f).
+      </p>
+
       <h2>4. Tarayıcınızda saklanan bilgi</h2>
       <p>
         Çerez kullanılmaz. Site, ilk ziyaretinizden sonra tarayıcınızın yerel
@@ -111,10 +122,29 @@ export default function PrivacyTurkish() {
         Supabase&apos;in Frankfurt am Main&apos;daki veri tabanına kaydedilir
         (Supabase için bkz. 9. bölüm); bu sırada IP adresiniz teknik nedenle
         Supabase&apos;e iletilir. Size, haritayı açmaya, değiştirmeye ve silmeye
-        yarayan gizli bir bağlantı verilir. Ad veya e-posta adresi sorulmaz;
-        bağlantının yalnızca özet değeri (hash) saklanır. Hukuki dayanak, bu
+        yarayan gizli bir bağlantı verilir. Bunun için ad veya e-posta adresi gerekmez; bağlantının yalnızca özet değeri (hash) saklanır. Hukuki dayanak, bu
         işlevi siz istediğiniz için GDPR m. 6/1-b&apos;dir. Yedeği haritanın
         içinden her zaman silebilirsiniz; ayrıca bkz. 13. bölüm.
+      </p>
+
+      <p>
+        Haritayı “E-postayla yedekle” ile yedeklerseniz veya bağlantıyı
+        e-postayla isterseniz, e-posta adresinizi aynı veri tabanında şifreli
+        olarak saklarım; şifreli yedek bağlantısı, seçilen dil ve kötüye
+        kullanıma karşı son bir saatte gönderilen e-posta sayısı da saklanır.
+        Bağlantınızı içeren e-postayı Resend hizmeti gönderir (bkz. 6. bölüm).
+        Hukuki dayanak, bu işlevi siz istediğiniz için GDPR m. 6/1-b&apos;dir.
+        Çevrimiçi yedeği haritadan silerseniz e-posta adresiniz de silinir.
+      </p>
+
+      <p>
+        Seyahat haberleri kutusunu da işaretlerseniz önce yalnızca bir onay
+        e-postası alırsınız. İçindeki bağlantıya tıkladığınızda size ara sıra
+        grup gezileri, indirim kodları ve yeni videolar hakkında e-posta
+        gönderirim (çift onay). Bunun için talep, onay ve ayrılma zamanları da
+        saklanır. Hukuki dayanak açık rızanızdır (GDPR m. 6/1-a, Alman UWG § 7/2
+        no. 2). Rızanızı her e-postadaki bağlantıyla veya serbest bir mesajla
+        her zaman geri alabilirsiniz.
       </p>
 
       <p>
@@ -419,6 +449,12 @@ export default function PrivacyTurkish() {
         Dünya haritasının çevrimiçi yedekleri (4. bölüm) siz silene kadar
         saklanır. 24 ay boyunca değiştirilmeyen yedekler, bundan sonra yeni bir
         yedek oluşturulduğunda silinir.
+      </p>
+
+      <p>
+        Dünya haritasına ait e-posta adresi yedekle birlikte silinir. Seyahat
+        haberleri için verilen rıza ve geri alınması, adres saklandığı sürece
+        kanıt olarak tutulur.
       </p>
 
       <h2>14. Veri verme yükümlülüğü, otomatik karar verme yok</h2>
