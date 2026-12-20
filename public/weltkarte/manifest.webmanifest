@@ -1,0 +1,30 @@
+{
+ "id": "/weltkarte/",
+ "name": "Meine Weltkarte",
+ "short_name": "Weltkarte",
+ "description": "Länder und Städte abhaken und den 3D-Globus wachsen sehen.",
+ "lang": "de",
+ "start_url": "/weltkarte/index.html",
+ "scope": "/weltkarte/",
+ "display": "standalone",
+ "background_color": "#061b22",
+ "theme_color": "#061b22",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

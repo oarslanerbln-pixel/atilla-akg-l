@@ -70,6 +70,10 @@ const nextConfig: NextConfig = {
       // stays the one that was sent. `beforeFiles`, because /social-media is
       // itself a page and would otherwise answer first.
       beforeFiles: [
+        // The travel map (public/weltkarte, built from its own project). A
+        // <base> in its page makes the relative files resolve.
+        { source: "/weltkarte", destination: "/weltkarte/index.html" },
+        { source: "/weltkarte/:lang(en|tr)", destination: "/weltkarte/:lang/index.html" },
         {
           source: "/social-media",
           has: [{ type: "query", key: "lang", value: "(?<lang>en|tr)" }],

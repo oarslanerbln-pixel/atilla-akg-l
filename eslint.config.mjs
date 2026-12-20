@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Browser games: exported builds (Unity WebGL), copied in as built.
     "public/games/**",
+    // The travel map: built in its own project (seite_bauen.py), copied in.
+    "public/weltkarte/**",
   ]),
 ]);
 

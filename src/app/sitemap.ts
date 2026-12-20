@@ -45,6 +45,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    ...["/weltkarte", "/weltkarte/en", "/weltkarte/tr"].map((path) => ({
+      url: absolute(path),
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     // The Altstadt guide is listed once it can be bought (src/lib/altstadt.ts).
     ...(altstadtLive
       ? [
