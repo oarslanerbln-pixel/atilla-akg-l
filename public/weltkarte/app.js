@@ -43,7 +43,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=34`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=35`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -56,12 +56,12 @@ const desktop = () => matchMedia('(min-width: 900px)').matches;
 let st = {l: [], s: {}, w: []};
 try {
   const x = JSON.parse(localStorage.getItem(SPEICHER));
-  if (x && Array.isArray(x.l)) st = {l: x.l, s: x.s || {}, w: x.w || [], t: x.t || 0};
+  if (x && Array.isArray(x.l)) st = {l: x.l, s: x.s || {}, w: x.w || [], t: x.t || 0, n: typeof x.n === 'string' ? x.n : ''};
 } catch (e) {}
 let besucht = new Set(st.l);
 let wunsch = new Set(st.w);
 const sichern = () => {
-  const neu = JSON.stringify([st.l, st.s, st.w]);
+  const neu = JSON.stringify([st.l, st.s, st.w, st.n || '']);
   if (neu !== letzter) { if (letzter !== null) st.t = Date.now(); letzter = neu; wolkeSpeichern(); }
   try { localStorage.setItem(SPEICHER, JSON.stringify(st)); } catch (e) {}
 };
@@ -111,6 +111,7 @@ async function wolkeLaden(fertig, zuerst) {
       merkeCode(linkCode);
       st.l = vereint(st.l, d.l); st.w = vereint(st.w, d.w);
       for (const [k, v] of Object.entries(d.s || {})) st.s[k] = vereint(st.s[k], v);
+      if (!st.n && typeof d.n === 'string') st.n = d.n;
       fertig(); status(); return 'neu';
     } catch (e) { status(t`Sicherung gerade nicht erreichbar`); return; }
   }
@@ -118,7 +119,7 @@ async function wolkeLaden(fertig, zuerst) {
   if (!code || wolkeTimer) return;
   try {
     const d = await ruf('holen', {code});
-    if (d && Array.isArray(d.l) && (d.t || 0) > (st.t || 0)) { st = {l: d.l, s: d.s || {}, w: d.w || [], t: d.t}; letzter = JSON.stringify([st.l, st.s, st.w]); fertig(); }
+    if (d && Array.isArray(d.l) && (d.t || 0) > (st.t || 0)) { st = {l: d.l, s: d.s || {}, w: d.w || [], t: d.t, n: typeof d.n === 'string' && d.n ? d.n : st.n}; letzter = JSON.stringify([st.l, st.s, st.w, st.n || '']); fertig(); }
     else if (!d) { merkeCode(null); status(); }   // auf einem anderen Gerät gelöscht: nicht heimlich neu anlegen
     else if ((d.t || 0) < (st.t || 0)) await wolkeJetzt();
   } catch (e) { status(t`Gerade offline, auf dem Gerät gespeichert`); }
@@ -127,7 +128,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=34'), laden('daten/laender.json?v=34'), laden('daten/staedte.json?v=34'), laden('daten/gyg.json?v=34'), laden('daten/esim.json?v=34'), laden('daten/check24.json?v=34')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=35'), laden('daten/laender.json?v=35'), laden('daten/staedte.json?v=35'), laden('daten/gyg.json?v=35'), laden('daten/esim.json?v=35'), laden('daten/check24.json?v=35')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -400,7 +401,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=34');
+      const m = await import('./globus.js?v=35');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
@@ -522,6 +523,8 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let freunde = lies('weltkarte.freunde', []), meinName = lies('weltkarte.name', '');
   if (typeof meinName !== 'string') meinName = '';
+  if (!st.n && meinName) st.n = meinName;   // Namen aus älteren Versionen in die Sicherung übernehmen
+  else if (st.n && !meinName) { meinName = st.n; schreib('weltkarte.name', meinName); }
   if (!Array.isArray(freunde)) freunde = [];
   const orteZahl = () => Object.values(st.s).reduce((n, a) => n + a.length, 0);
   const meineId = () => { let i = lies('weltkarte.id', ''); if (!/^[a-z0-9]{8}$/.test(i)) { i = [...crypto.getRandomValues(new Uint8Array(8))].map(b => (b % 36).toString(36)).join(''); schreib('weltkarte.id', i); } return i; };
@@ -897,10 +900,10 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     if (e.target.closest('[data-challenge]')) return dialogChallenge();
     const d = e.target.closest('[data-d]')?.dataset.d;
     if (d === 'zu') $('#dialog').hidden = true;
-    if (d === 'name') { meinName = $('#fname').value.trim(); schreib('weltkarte.name', meinName); kopf(); zeichneBlatt(); $('#dialog').hidden = true; }
+    if (d === 'name') { meinName = $('#fname').value.trim(); schreib('weltkarte.name', meinName); st.n = meinName; sichern(); kopf(); zeichneBlatt(); $('#dialog').hidden = true; }
     if (d === 'fsenden') {
       const n = $('#fname').value.trim(); if (!n) { $('#fname').focus(); return; }
-      meinName = n; schreib('weltkarte.name', n); kopf(); zeichneBlatt();
+      meinName = n; schreib('weltkarte.name', n); st.n = n; sichern(); kopf(); zeichneBlatt();
       const url = freundLink();
       try { await navigator.share({text: t`Ich war in ${besucht.size} Ländern. Und du?`, url}); }
       catch (x) { if (x.name !== 'AbortError') { const ok = await navigator.clipboard.writeText(url).then(() => 1, () => 0); if (ok) toast(t`Link kopiert`); else dialog(`<h2>${t`Dein Link`}</h2><p>${t`Bitte kopieren und verschicken.`}</p><input readonly value="${esc(url)}" aria-label="${t`Dein Link`}">`); } }
@@ -1015,7 +1018,10 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   if (!desktop()) hoehe('klein');
   anlegen(); alles(); abzPruefen(); globusLaden(); freundAufnehmen();
   addEventListener('hashchange', freundAufnehmen);
-  const neuLesen = () => { besucht = new Set(st.l); wunsch = new Set(st.w); alles(); abzPruefen(); };
+  const neuLesen = () => {
+    if (st.n && st.n !== meinName) { meinName = st.n; schreib('weltkarte.name', meinName); kopf(); }
+    besucht = new Set(st.l); wunsch = new Set(st.w); alles(); abzPruefen();
+  };
   wolkeLaden(neuLesen, true).then(x => {
     if (x === 'neu') toast(t`Deine gesicherte Karte ist da`);
     if (x === 'weg') toast(t`Zu diesem Link gibt es keine Sicherung mehr`);
