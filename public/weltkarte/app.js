@@ -17,17 +17,44 @@ const PARTNER = {
   amexPlatinum: 'https://www.financeads.net/tc.php?t=66144C140129719T&subid=weltkarte', amexGold: 'https://www.financeads.net/tc.php?t=66144C140128910T&subid=weltkarte'
 };
 // Die Karten gibt es nur mit Wohnsitz in Deutschland, deshalb nur auf Deutsch (Entscheidung Atilla, 2026-12-20)
-function amex() {
-  if (sp() !== 'de') return '';
+function amexKarten() {
   const z = (name, text, link) => `<a href="${esc(link)}" target="_blank" rel="noopener sponsored"><span><b>${name}</b>${text}</span><i>${t`Ansehen`}</i></a>`;
   return `<div class="amex"><strong>${t`Kreditkarte für deine Reise`}</strong>${z('American Express Platinum', t`Habe ich selbst. Mit Zugang zu Flughafen-Lounges weltweit.`, PARTNER.amexPlatinum)}${z('American Express Gold', t`Punkte sammeln mit Membership Rewards.`, PARTNER.amexGold)}<small>${t`Anzeige: Partnerlinks. Für Wohnsitz in Deutschland. Alle Konditionen direkt bei American Express.`}</small></div>`;
 }
+// Deutsch: offen. Türkisch: eingeklappt, weil viele, aber nicht alle in Deutschland wohnen (Entscheidung Atilla, 2026-12-21). Englisch: nichts.
+let inDeAuf = false;
+try { inDeAuf = localStorage.getItem('weltkarte.inde') === '1'; } catch (e) {}
+function amex(c) {
+  if (sp() === 'de') return amexKarten();
+  if (sp() !== 'tr') return '';
+  const paket = c && PAUSCHAL.has(c.a2) ? `<div class="paket"><a class="plink" href="${esc(pauschalLink(c.a2))}" target="_blank" rel="noopener sponsored">${esc(c.name)}: paket tatiller</a><small>Reklam: CHECK24 ortaklık bağlantısı, Almanya’dan kalkış, sayfa Almanca</small></div>` : '';
+  return `<details class="inde"${inDeAuf ? ' open' : ''}><summary>🇩🇪 Almanya’da mı yaşıyorsun? <u>Sana özel fırsatlar</u></summary>${paket}${amexKarten()}</details>`;
+}
+// Berühmte Orte mit eigener GetYourGuide-Seite: Kennung, Name DE, TR, EN (Kennungen von getyourguide.com, 2026-12-21)
+const TICKETS = {
+  ES: [['alhambra-l2772', 'Alhambra', 'Elhamra Sarayı', 'Alhambra'], ['sagrada-familia-l2699', 'Sagrada Família', 'Sagrada Família', 'Sagrada Família'], ['moschee-kathedrale-von-cordoba-l4719', 'Mezquita Córdoba', 'Kurtuba Camii', 'Mezquita of Córdoba']],
+  IT: [['kolosseum-l2619', 'Kolosseum', 'Kolezyum', 'Colosseum'], ['vatikanische-museen-l2738', 'Vatikanische Museen', 'Vatikan Müzeleri', 'Vatican Museums'], ['uffizien-galerie-l3953', 'Uffizien', 'Uffizi Galerisi', 'Uffizi Gallery']],
+  FR: [['eiffelturm-l2600', 'Eiffelturm', 'Eyfel Kulesi', 'Eiffel Tower'], ['disneyland-paris-l2603', 'Disneyland Paris', 'Disneyland Paris', 'Disneyland Paris'], ['louvre-museum-l3224', 'Louvre', 'Louvre Müzesi', 'Louvre']],
+  TR: [['kappadokien-l1400', 'Kappadokien', 'Kapadokya', 'Cappadocia'], ['topkapi-palast-l3534', 'Topkapı-Palast', 'Topkapı Sarayı', 'Topkapı Palace'], ['hagia-sophia-l2705', 'Hagia Sophia', 'Ayasofya', 'Hagia Sophia']],
+  AE: [['burj-khalifa-l2703', 'Burj Khalifa', 'Burj Khalifa', 'Burj Khalifa'], ['scheich-zayid-moschee-l3682', 'Scheich-Zayid-Moschee', 'Şeyh Zayed Camii', 'Sheikh Zayed Mosque'], ['museum-der-zukunft-l167752', 'Museum der Zukunft', 'Gelecek Müzesi', 'Museum of the Future']],
+  EG: [['pyramiden-von-gizeh-l4184', 'Pyramiden von Gizeh', 'Gize Piramitleri', 'Pyramids of Giza'], ['grosses-agyptisches-museum-l188477', 'Großes Ägyptisches Museum', 'Büyük Mısır Müzesi', 'Grand Egyptian Museum'], ['tal-der-konige-l73249', 'Tal der Könige', 'Krallar Vadisi', 'Valley of the Kings']],
+  GB: [['london-eye-l2711', 'London Eye', 'London Eye', 'London Eye'], ['warner-bros-studio-london-l4745', 'Harry Potter Studios', 'Harry Potter Stüdyoları', 'Harry Potter Studios'], ['tower-of-london-l2708', 'Tower of London', 'Londra Kulesi', 'Tower of London']],
+  NL: [['van-gogh-museum-l2695', 'Van Gogh Museum', 'Van Gogh Müzesi', 'Van Gogh Museum'], ['rijksmuseum-l2696', 'Rijksmuseum', 'Rijksmuseum', 'Rijksmuseum']],
+  AT: [['schloss-schonbrunn-wien-l3940', 'Schloss Schönbrunn', 'Schönbrunn Sarayı', 'Schönbrunn Palace'], ['belvedere-l6596', 'Belvedere', 'Belvedere Sarayı', 'Belvedere']],
+  DE: [['fernsehturm-berlin-l4285', 'Fernsehturm Berlin', 'Berlin Televizyon Kulesi', 'Berlin TV Tower']],
+  US: [['freiheitsstatue-l2612', 'Freiheitsstatue', 'Özgürlük Heykeli', 'Statue of Liberty'], ['summit-one-vanderbilt-l165436', 'SUMMIT One Vanderbilt', 'SUMMIT One Vanderbilt', 'SUMMIT One Vanderbilt'], ['top-of-the-rock-aussichtsdeck-l3361', 'Top of the Rock', 'Top of the Rock', 'Top of the Rock']],
+  CZ: [['prager-burg-l2720', 'Prager Burg', 'Prag Kalesi', 'Prague Castle']],
+  HU: [['ungarisches-parlamentsgebaude-l3693', 'Parlament Budapest', 'Budapeşte Parlamentosu', 'Budapest Parliament'], ['szechenyi-thermalbad-l3695', 'Széchenyi-Bad', 'Széchenyi Kaplıcası', 'Széchenyi Baths']],
+  MA: [['majorelle-garten-l3602', 'Jardin Majorelle', 'Majorelle Bahçesi', 'Jardin Majorelle'], ['bahia-palast-l3604', 'Bahia-Palast', 'Bahia Sarayı', 'Bahia Palace']]
+};
+const tickets = a2 => TICKETS[a2] ? `<div class="tickets"><b>${t`Tickets für berühmte Orte`}</b><div class="knopfreihe">${TICKETS[a2].map(x => gygKnopf(gygSeite(x[0]), '🎟 ' + x[{de: 1, tr: 2, en: 3}[sp()]])).join('')}</div></div>` : '';
 // Nur geprüfte Direktseiten (daten/gyg.json); ohne Eintrag gibt es keinen Knopf.
 let GYG = {l: {}, s: {}};
 const gygLink = (a2, stadt) => {
   const slug = stadt ? (GYG.s[a2] || {})[stadt] : GYG.l[a2];
-  return slug ? `https://www.getyourguide.com/${{de: 'de-de', tr: 'tr-tr', en: 'en-gb'}[sp()]}/${slug}/?partner_id=${encodeURIComponent(PARTNER.gyg)}` : '';
+  return slug ? gygSeite(slug) : '';
 };
+const gygSeite = slug => `https://www.getyourguide.com/${{de: 'de-de', tr: 'tr-tr', en: 'en-gb'}[sp()]}/${slug}/?partner_id=${encodeURIComponent(PARTNER.gyg)}`;
 const gygKnopf = (url, text, klein, label) => url ? `<a class="plink${klein ? ' klein' : ''}" href="${esc(url)}" target="_blank" rel="noopener sponsored"${label ? ` aria-label="${esc(label)}"` : ''}>${text}</a>` : '';
 let ESIM = {};
 // Angebote für genau dieses Land: in zwei Wochen bis in einem Jahr, eine Woche, zwei Erwachsene; Kennungen aus daten/check24.json
@@ -43,7 +70,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=37`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=38`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -128,7 +155,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=37'), laden('daten/laender.json?v=37'), laden('daten/staedte.json?v=37'), laden('daten/gyg.json?v=37'), laden('daten/esim.json?v=37'), laden('daten/check24.json?v=37')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=38'), laden('daten/laender.json?v=38'), laden('daten/staedte.json?v=38'), laden('daten/gyg.json?v=38'), laden('daten/esim.json?v=38'), laden('daten/check24.json?v=38')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -401,7 +428,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=37');
+      const m = await import('./globus.js?v=38');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
@@ -672,7 +699,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     return `<div class="planen"><div class="knopfreihe"><button class="wunsch${w ? ' an' : ''}" data-wunsch="${c.a2}" aria-pressed="${w}">${w ? t`★ Auf der Wunschliste` : t`☆ Will ich hin`}</button>` +
       gygKnopf(gygLink(c.a2), t`Touren &amp; Tickets`) +
       (pr ? `<a class="plink" href="${esc(pauschalLink(c.a2))}" target="_blank" rel="noopener sponsored">Pauschalreisen</a>` : '') +
-      `</div><div class="rabatt"><b>${t`Mein Geschenk für deine Reise`}</b>` +
+      `</div>${tickets(c.a2)}<div class="rabatt"><b>${t`Mein Geschenk für deine Reise`}</b>` +
       (e ? rabatt(t`10 % auf deine eSIM`, t`Internet im Urlaub, Code beim Bezahlen eingeben`, PARTNER.esimCode, e, t`eSIM holen`, t`Internet im Urlaub`) : '') +
       rabatt(t`5 % auf Touren`, t`Code gilt in der GetYourGuide-App`, PARTNER.gygCode, PARTNER.gygApp, t`App holen`, t`in der GetYourGuide-App`) + `</div>` +
       `<small>${t`Anzeige: Partnerlinks`}${pr ? ', Pauschalreisen über CHECK24' : ''}${e ? t`, eSIM aus unserem Shop eSIMurg` : ''}</small></div>`;
@@ -702,7 +729,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       $('#landname').classList.toggle('lang', c.name.length > 12);
       const h = $('#hier'); h.classList.toggle('an', an); h.textContent = an ? t`✓ Besucht` : t`Hier war ich`;
       h.setAttribute('aria-pressed', an);
-      inhalt.innerHTML = planen(c) + gruppe(c) + (an ? landInhalt(c) + amex() : amex() + landInhalt(c));   // wer schon da war, sieht zuerst die Orte
+      inhalt.innerHTML = planen(c) + gruppe(c) + (an ? landInhalt(c) + amex(c) : amex(c) + landInhalt(c));   // wer schon da war, sieht zuerst die Orte
     } else {
       inhalt.innerHTML = liste();
     }
@@ -926,6 +953,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
 
   // ---------- Ereignisse ----------
+  $('#inhalt').addEventListener('toggle', e => { if (e.target.matches('.inde')) { inDeAuf = e.target.open; try { localStorage.setItem('weltkarte.inde', inDeAuf ? '1' : '0'); } catch (x) {} } }, true);
   $('#inhalt').addEventListener('click', e => {
     const h = e.target.closest('[data-land]'), s = e.target.closest('[data-stadt]'), o = e.target.closest('[data-auf]');
     const finde = a2 => laender.find(c => c.a2 === a2);
