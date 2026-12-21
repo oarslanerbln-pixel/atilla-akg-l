@@ -94,7 +94,9 @@ export default function PrivacyTurkish() {
         işletim sistemi ve cihaz türü. Vercel tekrar eden ziyaretleri yalnızca
         istekten oluşturulan ve 24 saat sonra silinen bir özet değerle tanır;
         bunun için IP adresleri saklanmaz. Hukuki dayanak, anonim erişim
-        ölçümündeki meşru menfaatimdir (GDPR m. 6/1-f).
+        ölçümündeki meşru menfaatimdir (GDPR m. 6/1-f). Ayrıca haritanın günde
+        ve dil başına kaç kez açıldığını kendi veritabanımda sayıyorum. Yalnızca
+        bu sayı saklanır; sizinle veya cihazınızla ilgili hiçbir şey saklanmaz.
       </p>
 
       <h2>4. Tarayıcınızda saklanan bilgi</h2>

@@ -105,7 +105,10 @@ export default function Datenschutz() {
         Aufrufe erkennt Vercel nur über einen Prüfwert, der aus der Anfrage
         gebildet und nach 24 Stunden verworfen wird; IP-Adressen werden dafür
         nicht gespeichert. Rechtsgrundlage ist mein berechtigtes Interesse an
-        einer anonymen Reichweitenmessung (Art. 6 Abs. 1 lit. f DSGVO).
+        einer anonymen Reichweitenmessung (Art. 6 Abs. 1 lit. f DSGVO). Zusätzlich
+        zähle ich in meiner eigenen Datenbank, wie oft die Karte pro Tag und
+        Sprache geöffnet wird. Gespeichert wird dabei nur diese Zahl, nichts über
+        Sie oder Ihr Gerät.
       </p>
 
       <h2>4. Speicherung im Browser</h2>

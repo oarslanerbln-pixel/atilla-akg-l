@@ -95,7 +95,9 @@ export default function PrivacyEnglish() {
         and device type. Vercel recognises repeat visits only by a hash formed
         from the request and discarded after 24 hours; IP addresses are not
         stored for this. The legal basis is my legitimate interest in anonymous
-        audience measurement (Art. 6(1)(f) GDPR).
+        audience measurement (Art. 6(1)(f) GDPR). I also count in my own
+        database how often the map is opened per day and language. Only that
+        number is stored, nothing about you or your device.
       </p>
 
       <h2>4. Storage in your browser</h2>
