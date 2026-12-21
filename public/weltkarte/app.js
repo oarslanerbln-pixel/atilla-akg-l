@@ -43,7 +43,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=35`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=36`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -69,7 +69,7 @@ let letzter = null;
 
 // ---------- Freiwillige Sicherung online ----------
 // Erst wenn jemand „Karte sichern“ antippt. Der geheime Code steckt im Sicherungslink (#k=…);
-// in der Datenbank (Supabase, Tabelle weltkarte_sicherungen) liegt nur sein Hash, kein Name und keine E-Mail.
+// in der Datenbank (Supabase, Tabelle weltkarte_sicherungen) liegt nur sein Hash, dazu der selbst gewählte Name, keine E-Mail.
 const WOLKE = {url: 'https://juzqurkpphkvjkfjjgtd.supabase.co/rest/v1/rpc/', key: 'sb_publishable_9Pc4o3SBfwygGcsz2ITq8g_oavyuZLf'};
 const HEIM = 'https://atillabarbarossa.com/weltkarte', heim = () => HEIM + (sp() === 'de' ? '' : '/' + sp());
 const nurVorschau = /claude/.test(location.hostname);   // dort sind Verbindungen nach außen gesperrt
@@ -128,7 +128,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=35'), laden('daten/laender.json?v=35'), laden('daten/staedte.json?v=35'), laden('daten/gyg.json?v=35'), laden('daten/esim.json?v=35'), laden('daten/check24.json?v=35')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=36'), laden('daten/laender.json?v=36'), laden('daten/staedte.json?v=36'), laden('daten/gyg.json?v=36'), laden('daten/esim.json?v=36'), laden('daten/check24.json?v=36')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -401,7 +401,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=35');
+      const m = await import('./globus.js?v=36');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
@@ -551,7 +551,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     try { navigator.clipboard.writeText(rc).then(ok, alt); } catch (x) { alt(); }
   }
   function dialogName() {
-    dialog(`<h2>${t`Dein Name`}</h2><p>${t`Er steht über deiner Karte, auf deinem Story-Bild und in der Rangliste deiner Freunde. Gespeichert wird er nur auf diesem Gerät.`}</p>
+    dialog(`<h2>${t`Dein Name`}</h2><p>${t`Er steht über deiner Karte, auf deinem Story-Bild und in der Rangliste deiner Freunde. Gespeichert wird er auf diesem Gerät und, wenn du deine Karte sicherst, auch online.`}</p>
       <input id="fname" maxlength="20" placeholder="${t`Dein Vorname`}" value="${esc(meinName)}" aria-label="${t`Dein Vorname`}" autocomplete="given-name"><div class="knoepfe"><button class="haupt" data-d="name">${t`Speichern`}</button></div>`);
   }
   function dialogChallenge() {
@@ -834,7 +834,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       ${eForm(false)}
       <p class="klein oder">${t`Oder ohne E-Mail, nur mit geheimem Link:`}</p><div class="knoepfe"><button data-d="anlegen">${t`Nur Link holen`}</button></div>
       <button class="leise" data-d="login">${t`Schon eine Karte? Link per E-Mail holen`}</button>
-      <p class="klein">${t`Online gespeichert werden nur deine markierten Länder und Orte und deine Wunschliste.`} ${DS()}</p>`);
+      <p class="klein">${t`Online gespeichert werden nur deine markierten Länder und Orte, deine Wunschliste und dein Name, falls du einen eingibst.`} ${DS()}</p>`);
   }
   // E-Mail-Anmeldung ohne Passwort: der Link kommt per Mail (Webseite: /api/weltkarte/konto). News nur mit Bestätigung in der Mail.
   const eFeld = () => `<input name="email" type="email" required maxlength="254" placeholder="${t`Deine E-Mail`}" aria-label="${t`Deine E-Mail`}" autocomplete="email">
@@ -873,7 +873,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       if (code || !$('#dialog').hidden || !$('#bild').hidden) return;
       schreib('weltkarte.gefragt', 1);
       dialog(`<h2>${t`Willst du deine Karte behalten?`}</h2><p>${t`Im Moment liegt sie nur in diesem Browser. Hol dir deinen persönlichen Link und schick ihn dir per WhatsApp. Damit öffnest du deine Karte überall, ohne Konto.`}</p>
-        <div class="knoepfe"><button class="haupt" data-d="sichernzeigen">${t`Ja, behalten`}</button><button data-d="zu">${t`Später`}</button></div><p class="klein">${t`Online gespeichert werden nur deine markierten Länder und Orte und deine Wunschliste.`} ${DS()}</p>`);
+        <div class="knoepfe"><button class="haupt" data-d="sichernzeigen">${t`Ja, behalten`}</button><button data-d="zu">${t`Später`}</button></div><p class="klein">${t`Online gespeichert werden nur deine markierten Länder und Orte, deine Wunschliste und dein Name, falls du einen eingibst.`} ${DS()}</p>`);
     }, 2500);
   }
   function dialogApp() {
