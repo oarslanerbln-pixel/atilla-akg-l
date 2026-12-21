@@ -111,14 +111,14 @@ export default function PrivacyTurkish() {
 
       <p id="weltkarte">
         <strong>Dünya haritam</strong> (<code>/weltkarte</code>), işaretlediğiniz
-        ülke ve yerleri, istek listenizi, dili ve seçtiğiniz görünümü tarayıcınızın
+        ülke ve yerleri, istek listenizi, yazdıysanız seçtiğiniz adı, dili ve seçtiğiniz görünümü tarayıcınızın
         yerel belleğinde tutar; haritanın dosyalarını da internetsiz kullanım
         için orada saklar. Bu da yalnızca istediğiniz işleve hizmet eder (TDDDG
         m. 25/2-2). Başlangıçta bunların hiçbiri iletilmez.
       </p>
       <p>
-        Ancak haritada “Şimdi yedekle” veya “Evet, sakla” düğmesine dokunduğunuzda
-        işaretlediğiniz ülke ve yerler, istek listesi ve son değişikliğin zamanı
+        Ancak haritada “Yalnızca bağlantı al” veya “E-postayla yedekle” düğmesine dokunduğunuzda
+        işaretlediğiniz ülke ve yerler, istek listesi, yazdıysanız adınız ve son değişikliğin zamanı
         Supabase&apos;in Frankfurt am Main&apos;daki veri tabanına kaydedilir
         (Supabase için bkz. 9. bölüm); bu sırada IP adresiniz teknik nedenle
         Supabase&apos;e iletilir. Size, haritayı açmaya, değiştirmeye ve silmeye

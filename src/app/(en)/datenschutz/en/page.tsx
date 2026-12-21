@@ -112,15 +112,15 @@ export default function PrivacyEnglish() {
 
       <p id="weltkarte">
         <strong>My world map</strong> (<code>/weltkarte</code>) remembers the
-        countries and places you mark, your wish list, the language and the chosen view in
+        countries and places you mark, your wish list, a name of your choice if you enter one, the language and the chosen view in
         your browser&apos;s local storage, and keeps the map&apos;s files there
         for use without internet. This, too, only serves the function you
         requested (Section 25(2) no. 2 TDDDG). None of it is transmitted at
         first.
       </p>
       <p>
-        Only when you tap “Back up now” or “Yes, keep it” there are your marked
-        countries and places, the wish list and the time of the last change
+        Only when you tap “Just get the link” or “Back up with e-mail” there are your marked
+        countries and places, the wish list, your name if you entered one, and the time of the last change
         stored in a database at Supabase in Frankfurt am Main (for Supabase see
         section 9); for technical reasons your IP address is transmitted to
         Supabase in the process. You receive a secret link with which the map

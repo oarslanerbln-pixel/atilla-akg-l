@@ -123,19 +123,20 @@ export default function Datenschutz() {
 
       <p id="weltkarte">
         <strong>Meine Weltkarte</strong> (<code>/weltkarte</code>) merkt sich
-        die Länder und Orte, die Sie markieren, Ihre Wunschliste, die Sprache
+        die Länder und Orte, die Sie markieren, Ihre Wunschliste, einen selbst
+        gewählten Namen, falls Sie einen eingeben, die Sprache
         und die gewählte Ansicht im lokalen Speicher Ihres Browsers und legt die
         Dateien der Karte dort für die Nutzung ohne Internet ab. Auch das
         dient nur der von Ihnen gewünschten Funktion (§ 25 Abs. 2 Nr. 2
         TDDDG). Übertragen wird davon zunächst nichts.
       </p>
       <p>
-        Erst wenn Sie dort „Jetzt sichern“ oder „Ja, behalten“ antippen, werden Ihre markierten
-        Länder und Orte, die Wunschliste und der Zeitpunkt der letzten Änderung
+        Erst wenn Sie dort „Nur Link holen“ oder „Mit E-Mail sichern“ antippen, werden Ihre markierten
+        Länder und Orte, die Wunschliste, der eingegebene Name (falls vorhanden) und der Zeitpunkt der letzten Änderung
         in einer Datenbank bei Supabase in Frankfurt am Main gespeichert (zu
         Supabase siehe Abschnitt 9); dabei wird Ihre IP-Adresse technisch
         bedingt an Supabase übertragen. Sie erhalten einen geheimen Link, mit
-        dem sich die Karte öffnen, ändern und löschen lässt. Name oder E-Mail-Adresse sind dafür nicht nötig, gespeichert wird nur ein Prüfwert des Links. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da
+        dem sich die Karte öffnen, ändern und löschen lässt. Name oder E-Mail-Adresse sind dafür nicht nötig, vom Link wird nur ein Prüfwert gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da
         Sie diese Funktion anfordern. Löschen können Sie die Sicherung
         jederzeit in der Karte selbst; siehe auch Abschnitt 13.
       </p>
