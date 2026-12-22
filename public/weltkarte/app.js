@@ -70,7 +70,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=39`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=40`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -156,7 +156,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=39'), laden('daten/laender.json?v=39'), laden('daten/staedte.json?v=39'), laden('daten/gyg.json?v=39'), laden('daten/esim.json?v=39'), laden('daten/check24.json?v=39')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=40'), laden('daten/laender.json?v=40'), laden('daten/staedte.json?v=40'), laden('daten/gyg.json?v=40'), laden('daten/esim.json?v=40'), laden('daten/check24.json?v=40')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -429,7 +429,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=39');
+      const m = await import('./globus.js?v=40');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
@@ -511,7 +511,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     const jetzt = new Set(fertigeAbz().map(a => a.id));
     const neu = feiern && abzVorher ? ABZ.filter(a => jetzt.has(a.id) && !abzVorher.has(a.id)) : [];
     abzVorher = jetzt;
-    if (neu.length) feier(neu[neu.length - 1]);
+    return neu[neu.length - 1];   // kein Fenster beim Abhaken: nur ein Hinweis im Toast, die Feier gibt es im Reiter Abzeichen
   }
   const ring = (a, gross) => { const z = Math.min(stand(a), a.ziel), da = z >= a.ziel;
     return `<i class="ring${da ? ' da' : ''}${gross ? ' gross' : ''}" style="--p:${z / a.ziel * 100}%"><img src="${MEDAILLEN.bild(a.id)}" alt="" loading="lazy"></i>`; };
@@ -688,7 +688,9 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     if (reiter === 'abz') return spielteil();
     if (reiter === 'freunde') return rangliste();
     const merk = besucht.size >= 3 && !code && !nurVorschau ? `<button class="merk" data-sichern>${t`Damit nichts verloren geht:`} <u>${t`Karte sichern`}</u></button>` : '';
-    return merk + kopfteil + KO.map(kk => {
+    const ig = /Instagram|FBAN|FBAV/.test(navigator.userAgent) && !code && !nurVorschau && !lies('weltkarte.igtipp', 0)
+      ? `<div class="igtipp"><p>${t`Im Instagram-Browser geht deine Karte leicht verloren. Besser: oben rechts ⋯ und „Im Browser öffnen“.`}</p><button data-igweg aria-label="${t`Schließen`}">✕</button></div>` : '';
+    return ig + merk + kopfteil + KO.map(kk => {
       const l = laender.filter(c => c.k === kk);
       const z = l.filter(c => besucht.has(c.a2)).length;
       return `<h3><span>${t(KN[kk])}</span><span>${t`${z} von ${l.length}`}</span></h3>` + l.map(landZeile).join('');
@@ -700,9 +702,9 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     return `<div class="planen"><div class="knopfreihe"><button class="wunsch${w ? ' an' : ''}" data-wunsch="${c.a2}" aria-pressed="${w}">${w ? t`★ Auf der Wunschliste` : t`☆ Will ich hin`}</button>` +
       gygKnopf(gygLink(c.a2), t`Touren &amp; Tickets`) +
       (pr ? `<a class="plink" href="${esc(pauschalLink(c.a2))}" target="_blank" rel="noopener sponsored">Pauschalreisen</a>` : '') +
-      `</div>${tickets(c.a2)}<div class="rabatt"><b>${t`Mein Geschenk für deine Reise`}</b>` +
+      `</div>${tickets(c.a2)}<details class="geschenkzu"><summary>🎁 ${t`Rabattcodes für deine Reise`}</summary><div class="rabatt">` +
       (e ? rabatt(t`10 % auf deine eSIM`, t`Internet im Urlaub, Code beim Bezahlen eingeben`, PARTNER.esimCode, e, t`eSIM holen`, t`Internet im Urlaub`) : '') +
-      rabatt(t`5 % auf Touren`, t`Code gilt in der GetYourGuide-App`, PARTNER.gygCode, PARTNER.gygApp, t`App holen`, t`in der GetYourGuide-App`) + `</div>` +
+      rabatt(t`5 % auf Touren`, t`Code gilt in der GetYourGuide-App`, PARTNER.gygCode, PARTNER.gygApp, t`App holen`, t`in der GetYourGuide-App`) + `</div></details>` +
       `<small>${t`Anzeige: Partnerlinks`}${pr ? ', Pauschalreisen über CHECK24' : ''}${e ? t`, eSIM aus unserem Shop eSIMurg` : ''}</small></div>`;
   }
   function wunschZeile(c) {
@@ -745,8 +747,8 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     merken();
     if (an) besucht.add(c.a2); else { besucht.delete(c.a2); delete st.s[c.a2]; }
     alles();
-    abzPruefen(an);
-    toast(an ? t`${c.name} hinzugefügt` : t`${c.name} entfernt`, true);
+    const neu = abzPruefen(an);
+    toast((an ? t`${c.name} hinzugefügt` : t`${c.name} entfernt`) + (neu ? ' · 🏅 ' + neu.name : ''), true);
     if (an) behaltenFragen();
   }
   function stadt(c, n) {
@@ -755,7 +757,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     const i = a.indexOf(n);
     if (i >= 0) a.splice(i, 1); else { a.push(n); besucht.add(c.a2); }
     if (!a.length) delete st.s[c.a2];
-    alles(); abzPruefen(i < 0); if (i < 0) behaltenFragen();
+    alles(); const neu = abzPruefen(i < 0); if (neu) toast('🏅 ' + t`Abzeichen geschafft: ${neu.name}`); if (i < 0) behaltenFragen();
   }
   function rueckgaengig() {
     if (!vorher) return;
@@ -763,7 +765,9 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     alles(); abzPruefen(); toast(t`Rückgängig gemacht`);
   }
 
+  let listePos = 0;
   function oeffne(c) {
+    if (!aktuell) listePos = $('#inhalt').scrollTop;   // beim Zurückgehen wieder dort
     aktuell = c;
     $('#inhalt').scrollTop = 0;
     let ziel = blatt.dataset.h;
@@ -777,7 +781,8 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   function schliessen() {
     aktuell = null;
-    zeichneBlatt(); malen(); zeigePins(null);
+    $('#inhalt').scrollTop = listePos;
+    zeichneBlatt(); $('#inhalt').scrollTop = listePos; malen(); zeigePins(null);
     svg.transition().duration(ruhig ? 0 : 600).call(zoom.transform, d3.zoomIdentity);
     if (!flach && globus) globus.heim();
   }
@@ -956,6 +961,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   // ---------- Ereignisse ----------
   $('#inhalt').addEventListener('toggle', e => { if (e.target.matches('.inde')) { inDeAuf = e.target.open; try { localStorage.setItem('weltkarte.inde', inDeAuf ? '1' : '0'); } catch (x) {} } }, true);
   $('#inhalt').addEventListener('click', e => {
+    if (e.target.closest('[data-igweg]')) { schreib('weltkarte.igtipp', 1); return zeichneBlatt(); }
     const h = e.target.closest('[data-land]'), s = e.target.closest('[data-stadt]'), o = e.target.closest('[data-auf]');
     const finde = a2 => laender.find(c => c.a2 === a2);
     const wu = e.target.closest('[data-wunsch]');
