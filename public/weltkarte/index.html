@@ -51,6 +51,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .pins g.an circle{fill:var(--acc)}
 .pins text{display:none;fill:#fff;font-family:Inter,sans-serif;font-weight:700;paint-order:stroke;stroke:#0f4c5c;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
 .pins g.an text,.pins g:hover text{display:block}
+.mpins g{cursor:pointer}
+.mpins circle{fill:#d8bd84;stroke:#0c1a1e}
+.mpins g.an circle{fill:#fff;stroke:#0c1a1e}
+.mpins text{display:none;fill:#fff;font-family:Inter,sans-serif;font-weight:600;paint-order:stroke;stroke:#0c1a1e;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+.mpins g.fokus text,.mpins g:hover text{display:block}
+.mpins g.fokus circle{stroke:#fff}
+.zeile.fokus{background:light-dark(#f6eddc,#1a2729)}
+.mustintro{color:var(--mut);font-size:14px;padding:2px 8px 6px}
 #laden{position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:500 18px Inter,sans-serif}
 
 #karte,#globus,#nadeln{grid-column:1;grid-row:1}
@@ -188,7 +196,7 @@ h3{font:600 15px Inter,sans-serif;margin:16px 8px 6px;display:flex;justify-conte
 :root[data-theme=dark] .fuss a{color:#ff9d82}
 .merk{display:block;width:calc(100% - 16px);margin:2px 8px 4px;min-height:40px;padding:6px 12px;text-align:left;border-radius:12px;background:light-dark(#fff3d6,#352c17);font-size:13.5px}
 #reiter{display:flex;gap:4px;margin:0 16px 8px;padding:4px;border-radius:10px;background:light-dark(#f1e6d3,#1a2729);flex:none;touch-action:none}
-#reiter button{flex:1;height:36px;border-radius:12px;font:500 14px Inter,sans-serif;color:var(--mut)}#reiter [aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#reiter button{flex:1;height:36px;border-radius:12px;font:500 14px Inter,sans-serif;color:var(--mut);white-space:nowrap;padding:0 2px;min-width:0}@media(max-width:420px){#reiter button{font-size:13px}}#reiter [aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .ziel{margin:4px 8px 6px;padding:12px 14px;border-radius:10px;background:#0f4c5c;color:#fff;display:flex;align-items:center;gap:12px}
 .ziel>div{flex:1}.ziel small,.ziel b,.ziel span{display:block}.ziel small{font-size:12px;opacity:.8}.ziel b{font:600 19px/1.3 Inter,sans-serif}.ziel span{font-size:13px;opacity:.9}
 .ziel button{height:44px;padding:0 16px;border-radius:10px;background:#fff;color:#0f4c5c;font:600 14px Inter,sans-serif}
@@ -254,7 +262,7 @@ h3{text-transform:uppercase;letter-spacing:.1em;font-size:11.5px;font-weight:600
  <aside id="blatt" data-h="klein">
   <button id="griff" aria-label="Liste größer oder kleiner"><span></span></button>
   <div class="leiste" id="suchleiste"><input id="suche" type="search" placeholder="Land oder Stadt suchen" autocomplete="off" aria-label="Land oder Stadt suchen"></div>
-  <div id="reiter"><button data-r="land">Länder</button><button data-r="abz">Abzeichen</button><button data-r="freunde">Freunde</button></div>
+  <div id="reiter"><button data-r="land">Länder</button><button data-r="must">Must-Sees</button><button data-r="abz">Abzeichen</button><button data-r="freunde">Freunde</button></div>
   <div class="leiste" id="landleiste" hidden>
    <button id="zurueck" aria-label="Zurück zu allen Ländern">&larr;</button>
    <div id="landname"></div>
@@ -292,8 +300,8 @@ h3{text-transform:uppercase;letter-spacing:.1em;font-size:11.5px;font-weight:600
 </div>
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="abzeichen.js?v=44"></script>
-<script src="sprachen.js?v=44"></script>
-<script src="app.js?v=44"></script>
+<script src="abzeichen.js?v=45"></script>
+<script src="sprachen.js?v=45"></script>
+<script src="app.js?v=45"></script>
 </body>
 </html>

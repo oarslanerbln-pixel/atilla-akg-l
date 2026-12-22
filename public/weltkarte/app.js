@@ -47,6 +47,39 @@ const TICKETS = {
   HU: [['ungarisches-parlamentsgebaude-l3693', 'Parlament Budapest', 'Budapeşte Parlamentosu', 'Budapest Parliament'], ['szechenyi-thermalbad-l3695', 'Széchenyi-Bad', 'Széchenyi Kaplıcası', 'Széchenyi Baths']],
   MA: [['majorelle-garten-l3602', 'Jardin Majorelle', 'Majorelle Bahçesi', 'Jardin Majorelle'], ['bahia-palast-l3604', 'Bahia-Palast', 'Bahia Sarayı', 'Bahia Palace']]
 };
+// Must-Sees (Liste von Atilla freigegeben, 2026-12-22; Jerusalem bewusst nicht): id, Land, Breite, Länge, Name DE, TR, EN, GetYourGuide-Kennung ('' = kein Ticketknopf)
+const MUST_GRUPPEN = [['wunder', '7 neue Weltwunder'], ['wahr', 'Wahrzeichen'], ['heilig', 'Heilige Orte'], ['natur', 'Naturwunder']];
+const MUST = {
+  wunder: [['mauer', 'CN', 40.4319, 116.5704, 'Chinesische Mauer', 'Çin Seddi', 'Great Wall of China', 'chinesische-mauer-l525'], ['petra', 'JO', 30.3285, 35.4444, 'Petra', 'Petra', 'Petra', 'petra-jordanien-l1624'],
+    ['kolosseum', 'IT', 41.8902, 12.4922, 'Kolosseum', 'Kolezyum', 'Colosseum', 'kolosseum-l2619'], ['machu', 'PE', -13.1631, -72.545, 'Machu Picchu', 'Machu Picchu', 'Machu Picchu', 'machu-picchu-l1570'],
+    ['christus', 'BR', -22.9519, -43.2105, 'Christus-Statue, Rio', 'Kurtarıcı İsa Heykeli, Rio', 'Christ the Redeemer, Rio', 'cristo-redentor-l3784'], ['chichen', 'MX', 20.6843, -88.5678, 'Chichén Itzá', 'Chichén Itzá', 'Chichén Itzá', 'chichen-itza-l785'],
+    ['taj', 'IN', 27.1751, 78.0421, 'Taj Mahal', 'Tac Mahal', 'Taj Mahal', 'taj-mahal-l4856']],
+  wahr: [['eiffel', 'FR', 48.8584, 2.2945, 'Eiffelturm', 'Eyfel Kulesi', 'Eiffel Tower', 'eiffelturm-l2600'], ['msm', 'FR', 48.6361, -1.5115, 'Mont-Saint-Michel', 'Mont-Saint-Michel', 'Mont-Saint-Michel', 'mont-saint-michel-l1805'],
+    ['sagrada', 'ES', 41.4036, 2.1744, 'Sagrada Família', 'Sagrada Família', 'Sagrada Família', 'sagrada-familia-l2699'], ['alhambra', 'ES', 37.1761, -3.5881, 'Alhambra', 'Elhamra Sarayı', 'Alhambra', 'alhambra-l2772'],
+    ['akropolis', 'GR', 37.9715, 23.7257, 'Akropolis', 'Akropolis', 'Acropolis', 'akropolis-von-athen-l3763'], ['pisa', 'IT', 43.723, 10.3966, 'Schiefer Turm von Pisa', 'Pisa Kulesi', 'Leaning Tower of Pisa', 'schiefer-turm-von-pisa-l2975'],
+    ['markus', 'IT', 45.4341, 12.3388, 'Markusplatz, Venedig', 'San Marco Meydanı, Venedik', 'St Mark’s Square, Venice', 'saint-mark-s-basilica-l3934'], ['bigben', 'GB', 51.5007, -0.1246, 'Big Ben & Westminster', 'Big Ben ve Westminster', 'Big Ben & Westminster', 'westminster-abbey-l2710'],
+    ['stonehenge', 'GB', 51.1789, -1.8262, 'Stonehenge', 'Stonehenge', 'Stonehenge', 'stonehenge-l522'], ['brandenburg', 'DE', 52.5163, 13.3777, 'Brandenburger Tor', 'Brandenburg Kapısı', 'Brandenburg Gate', ''],
+    ['neuschwanstein', 'DE', 47.5576, 10.7498, 'Schloss Neuschwanstein', 'Neuschwanstein Şatosu', 'Neuschwanstein Castle', 'schloss-neuschwanstein-l528'], ['koeln', 'DE', 50.9413, 6.9583, 'Kölner Dom', 'Köln Katedrali', 'Cologne Cathedral', ''],
+    ['karlsbruecke', 'CZ', 50.0865, 14.4114, 'Karlsbrücke, Prag', 'Karl Köprüsü, Prag', 'Charles Bridge, Prague', ''], ['mostar', 'BA', 43.3373, 17.815, 'Alte Brücke, Mostar', 'Mostar Köprüsü', 'Old Bridge, Mostar', ''],
+    ['roterplatz', 'RU', 55.7539, 37.6208, 'Roter Platz, Moskau', 'Kızıl Meydan, Moskova', 'Red Square, Moscow', ''], ['gizeh', 'EG', 29.9792, 31.1342, 'Pyramiden von Gizeh', 'Gize Piramitleri', 'Pyramids of Giza', 'pyramiden-von-gizeh-l4184'],
+    ['hagia', 'TR', 41.0086, 28.9802, 'Hagia Sophia', 'Ayasofya', 'Hagia Sophia', 'hagia-sophia-l2705'], ['burj', 'AE', 25.1972, 55.2744, 'Burj Khalifa', 'Burj Khalifa', 'Burj Khalifa', 'burj-khalifa-l2703'],
+    ['freiheit', 'US', 40.6892, -74.0445, 'Freiheitsstatue', 'Özgürlük Heykeli', 'Statue of Liberty', 'freiheitsstatue-l2612'], ['goldengate', 'US', 37.8199, -122.4783, 'Golden Gate Bridge', 'Golden Gate Köprüsü', 'Golden Gate Bridge', ''],
+    ['oper', 'AU', -33.8568, 151.2153, 'Sydney Opera House', 'Sidney Opera Binası', 'Sydney Opera House', 'sydney-opera-house-l3729'], ['angkor', 'KH', 13.4125, 103.867, 'Angkor Wat', 'Angkor Wat', 'Angkor Wat', 'angkor-wat-l4091'],
+    ['fushimi', 'JP', 34.9671, 135.7727, 'Fushimi Inari, Kyoto', 'Fushimi Inari, Kyoto', 'Fushimi Inari, Kyoto', '']],
+  heilig: [['mekka', 'SA', 21.4225, 39.8262, 'Mekka, Kaaba', 'Mekke, Kâbe', 'Mecca, Kaaba', ''], ['medina', 'SA', 24.4672, 39.6111, 'Medina, Prophetenmoschee', 'Medine, Mescid-i Nebevi', 'Medina, Prophet’s Mosque', ''],
+    ['santiago', 'ES', 42.8806, -8.5446, 'Santiago de Compostela', 'Santiago de Compostela', 'Santiago de Compostela', 'santiago-de-compostela-l153'], ['petersdom', 'VA', 41.9022, 12.4539, 'Petersdom, Vatikan', 'Aziz Petrus Bazilikası, Vatikan', 'St Peter’s Basilica, Vatican', 'petersdom-l2617'],
+    ['mezquita', 'ES', 37.8789, -4.7794, 'Mezquita von Córdoba', 'Kurtuba Camii', 'Mezquita of Córdoba', 'moschee-kathedrale-von-cordoba-l4719'], ['mevlana', 'TR', 37.8707, 32.5048, 'Mevlana-Museum, Konya', 'Mevlana Müzesi, Konya', 'Mevlana Museum, Konya', ''],
+    ['blaue', 'TR', 41.0054, 28.9768, 'Blaue Moschee, Istanbul', 'Sultanahmet Camii', 'Blue Mosque, Istanbul', '']],
+  natur: [['kappadokien', 'TR', 38.6431, 34.8289, 'Kappadokien', 'Kapadokya', 'Cappadocia', 'kappadokien-l1400'], ['pamukkale', 'TR', 37.9204, 29.1212, 'Pamukkale', 'Pamukkale', 'Pamukkale', 'pamukkale-l1476'],
+    ['santorini', 'GR', 36.3932, 25.4615, 'Santorini', 'Santorini', 'Santorini', 'santorini-l753'], ['plitvice', 'HR', 44.8654, 15.582, 'Plitvicer Seen', 'Plitvice Gölleri', 'Plitvice Lakes', 'plitvice-lakes-national-park-l1326'],
+    ['geiranger', 'NO', 62.1015, 7.094, 'Geirangerfjord', 'Geiranger Fiyordu', 'Geirangerfjord', 'geirangerfjord-l117500'], ['matterhorn', 'CH', 45.9763, 7.6586, 'Matterhorn', 'Matterhorn', 'Matterhorn', 'zermatt-l1514'],
+    ['grandcanyon', 'US', 36.1069, -112.1129, 'Grand Canyon', 'Büyük Kanyon', 'Grand Canyon', 'grand-canyon-l489'], ['niagara', 'CA', 43.0896, -79.0849, 'Niagarafälle', 'Niagara Şelalesi', 'Niagara Falls', 'niagarafalle-l283'],
+    ['iguazu', 'AR', -25.6953, -54.4367, 'Iguazú-Wasserfälle', 'Iguazú Şelaleleri', 'Iguazú Falls', 'iguazu-falls-argentina-l540'], ['victoria', 'ZW', -17.9243, 25.8572, 'Victoriafälle', 'Victoria Şelalesi', 'Victoria Falls', 'victoria-falls-l725'],
+    ['halong', 'VN', 20.9101, 107.1839, 'Halong-Bucht', 'Ha Long Körfezi', 'Ha Long Bay', 'ha-long-bay-l934'], ['uluru', 'AU', -25.3444, 131.0369, 'Uluru', 'Uluru', 'Uluru', 'uluru-l1899'],
+    ['fuji', 'JP', 35.3606, 138.7274, 'Mount Fuji', 'Fuji Dağı', 'Mount Fuji', 'mount-fuji-l7924']]
+};
+const MUSTL = Object.entries(MUST).flatMap(([g, l]) => l.map(([id, a2, lat, lng, de, tr, en, gyg]) => ({id, g, a2, lat, lng, n: {de, tr, en}, gyg})));
+const mustVon = id => MUSTL.find(m => m.id === id);
 const tickets = a2 => TICKETS[a2] ? `<div class="tickets"><b>${t`Tickets für berühmte Orte`}</b><div class="knopfreihe">${TICKETS[a2].map(x => gygKnopf(gygSeite(x[0]), '🎟 ' + x[{de: 1, tr: 2, en: 3}[sp()]])).join('')}</div></div>` : '';
 // Nur geprüfte Direktseiten (daten/gyg.json); ohne Eintrag gibt es keinen Knopf.
 let GYG = {l: {}, s: {}};
@@ -70,7 +103,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=44`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=45`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -80,15 +113,15 @@ const flagge = a2 => a2 === 'KKTC' ? KKTC_FLAGGE : String.fromCodePoint(...[...a
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const desktop = () => matchMedia('(min-width: 900px)').matches;
 
-let st = {l: [], s: {}, w: []};
+let st = {l: [], s: {}, w: [], m: []};
 try {
   const x = JSON.parse(localStorage.getItem(SPEICHER));
-  if (x && Array.isArray(x.l)) st = {l: x.l, s: x.s || {}, w: x.w || [], t: x.t || 0, n: typeof x.n === 'string' ? x.n : ''};
+  if (x && Array.isArray(x.l)) st = {l: x.l, s: x.s || {}, w: x.w || [], m: Array.isArray(x.m) ? x.m : [], t: x.t || 0, n: typeof x.n === 'string' ? x.n : ''};
 } catch (e) {}
 let besucht = new Set(st.l);
 let wunsch = new Set(st.w);
 const sichern = () => {
-  const neu = JSON.stringify([st.l, st.s, st.w, st.n || '']);
+  const neu = JSON.stringify([st.l, st.s, st.w, st.n || '', st.m]);
   if (neu !== letzter) { if (letzter !== null) st.t = Date.now(); letzter = neu; wolkeSpeichern(); }
   try { localStorage.setItem(SPEICHER, JSON.stringify(st)); } catch (e) {}
 };
@@ -137,7 +170,7 @@ async function wolkeLaden(fertig, zuerst) {
       const d = await ruf('holen', {code: linkCode});
       if (!d) { status(); return 'weg'; }
       merkeCode(linkCode);
-      st.l = vereint(st.l, d.l); st.w = vereint(st.w, d.w);
+      st.l = vereint(st.l, d.l); st.w = vereint(st.w, d.w); st.m = vereint(st.m, d.m);
       for (const [k, v] of Object.entries(d.s || {})) st.s[k] = vereint(st.s[k], v);
       if (!st.n && typeof d.n === 'string') st.n = d.n;
       fertig(); status(); return 'neu';
@@ -147,7 +180,7 @@ async function wolkeLaden(fertig, zuerst) {
   if (!code || wolkeTimer) return;
   try {
     const d = await ruf('holen', {code});
-    if (d && Array.isArray(d.l) && (d.t || 0) > (st.t || 0)) { st = {l: d.l, s: d.s || {}, w: d.w || [], t: d.t, n: typeof d.n === 'string' && d.n ? d.n : st.n}; letzter = JSON.stringify([st.l, st.s, st.w, st.n || '']); fertig(); }
+    if (d && Array.isArray(d.l) && (d.t || 0) > (st.t || 0)) { st = {l: d.l, s: d.s || {}, w: d.w || [], m: Array.isArray(d.m) ? d.m : [], t: d.t, n: typeof d.n === 'string' && d.n ? d.n : st.n}; letzter = JSON.stringify([st.l, st.s, st.w, st.n || '', st.m]); fertig(); }
     else if (!d) { merkeCode(null); status(); }   // auf einem anderen Gerät gelöscht: nicht heimlich neu anlegen
     else if ((d.t || 0) < (st.t || 0)) await wolkeJetzt();
   } catch (e) { status(t`Gerade offline, auf dem Gerät gespeichert`); }
@@ -156,7 +189,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=44'), laden('daten/laender.json?v=44'), laden('daten/staedte.json?v=44'), laden('daten/gyg.json?v=44'), laden('daten/esim.json?v=44'), laden('daten/check24.json?v=44')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=45'), laden('daten/laender.json?v=45'), laden('daten/staedte.json?v=45'), laden('daten/gyg.json?v=45'), laden('daten/esim.json?v=45'), laden('daten/check24.json?v=45')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -199,6 +232,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     .on('click', (e, c) => oeffne(c));
   punkte.append('title').text(c => c.name);
   const pins = g.append('g').attr('class', 'pins');
+  const mpins = g.append('g').attr('class', 'mpins');   // Must-Sees auf der flachen Karte
 
   const zoom = d3.zoom().scaleExtent([1, 60]).on('zoom', e => {
     k = e.transform.k;
@@ -238,6 +272,8 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     punkte.attr('r', 3.2 / k);
     pins.selectAll('circle').attr('r', Math.max(3.5, Math.min(7, dichte * k * .45)) / k).attr('stroke-width', 2 / k);
     pins.selectAll('text').attr('font-size', 13 / k).attr('dy', -11 / k).attr('stroke-width', 3 / k);
+    mpins.selectAll('circle').attr('r', 5.5 / k).attr('stroke-width', 1.5 / k);
+    mpins.selectAll('text').attr('font-size', 13 / k).attr('dy', -12 / k).attr('stroke-width', 3 / k);
   }
 
   function blattOben() {
@@ -263,6 +299,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     kugel.attr('d', pfad);
     flaechen.attr('d', pfad);
     punkte.attr('cx', c => proj([c.lng, c.lat])[0]).attr('cy', c => proj([c.lng, c.lat])[1]);
+    mpinsLage();
     const r = svg.node().getBoundingClientRect();
     zoom.translateExtent([[-r.width * .5, -r.height * .5], [r.width * 1.5, r.height * 1.5]]);
     zeigePins(aktuell);
@@ -305,6 +342,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   let globus = null, flach = true, nah3 = null;
   try { flach = localStorage.getItem('weltkarte.ansicht') === 'flach'; } catch (e) { flach = false; }
   const buehne = d3.select('#nadeln'), gMini = buehne.append('g'), gPins = buehne.append('g').attr('class', 'pins');
+  const gMust = buehne.append('g').attr('class', 'mpins');
   const box = new Map(feats.map(f => [f, d3.geoBounds(f)]));
   const drin = ll => ll && feats.find(f => {
     const [[a, b], [c, d]] = box.get(f);
@@ -365,11 +403,20 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       const p = globus.ort(x.lng, x.lat, index.get(x.c)); x.p = p; l.push(p);
       this.setAttribute('transform', `translate(${p.x},${p.y})`); this.style.display = p.v ? '' : 'none';
     });
+    mustNachBild();
     if (l.length) {
       const d = l.length > 1 ? d3.median(l, a => d3.min(l, b => a === b ? Infinity : Math.hypot(a.x - b.x, a.y - b.y))) : 99;
       gPins.selectAll('circle').attr('r', Math.max(3.5, Math.min(7, d * .45)));
     }
   }
+  function mustNachBild() {
+    gMust.selectAll('g').each(function (m) {
+      if (m.i === undefined) m.i = index.get(laender.find(c => c.a2 === m.a2)) ?? -1;
+      const p = globus.ort(m.lng, m.lat, m.i); m.p = p;
+      this.setAttribute('transform', `translate(${p.x},${p.y})`); this.style.display = p.v ? '' : 'none';
+    });
+  }
+  const mustBei = (x, y, weit) => gMust.selectAll('g').data().filter(q => q.p && q.p.v).map(q => ({q, d: Math.hypot(q.p.x - x, q.p.y - y)})).filter(a => a.d < weit).sort((a, b) => a.d - b.d);
   function naechste(x, y, weit) {
     return gPins.selectAll('g').data().filter(q => q.p && q.p.v).map(q => ({q, d: Math.hypot(q.p.x - x, q.p.y - y)})).filter(a => a.d < weit).sort((a, b) => a.d - b.d);
   }
@@ -392,6 +439,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   addEventListener('pointerdown', e => { if (!e.target.closest('#wahl')) $('#wahl').hidden = true; }, true);
 
   function tippen(x, y, ll, maus) {
+    if (mustAn()) { const l = mustBei(x, y, maus ? 14 : 26); if (l.length) return mustZeigen(l[0].q); }
     if (aktuell && aktuell.st) {
       const l = naechste(x, y, maus ? 16 : 44);
       if (!maus && (l.length > 1 && l[1].d - l[0].d < 14 || l.length && l[0].d > 28)) {
@@ -407,8 +455,8 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     if (c && c !== aktuell) oeffne(c);
   }
   function zeigen(x, y, ll) {
-    const t = $('#tipp'), l = ll ? naechste(x, y, 16) : [], c = ll && !l.length ? landBei(x, y, ll) : null;
-    const text = l.length ? on(l[0].q.c, l[0].q.n) : c ? c.name : '';
+    const t = $('#tipp'), mb = ll && mustAn() ? mustBei(x, y, 14) : [], l = ll && !mb.length ? naechste(x, y, 16) : [], c = ll && !l.length && !mb.length ? landBei(x, y, ll) : null;
+    const text = mb.length ? mb[0].q.n[sp()] : l.length ? on(l[0].q.c, l[0].q.n) : c ? c.name : '';
     t.hidden = !text; t.textContent = text; t.style.left = x + 'px'; t.style.top = y + 'px';
     $('#globus').style.cursor = text ? 'pointer' : 'grab';
   }
@@ -429,7 +477,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=44');
+      const m = await import('./globus.js?v=45');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
@@ -489,22 +537,23 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     ['seide', 'Seidenstraße', 'TR GE AZ IR TM UZ TJ KG KZ CN', 6],
     ['mittel', 'Mittelmeer', 'ES FR MC IT MT SI HR BA ME AL GR TR CY KKTC SY LB IL PS EG LY TN DZ MA', 10],
     ['zwerg', 'Zwergstaaten', 'VA MC SM LI AD MT'],
-    ['wunder', '7 Weltwunder', 'CN JO IT PE BR MX IN'],
+    ['wunder', '7 Weltwunder', 'MS:wunder', 7], ['pilger', 'Pilger', 'MS:heilig', 3], ['natur', 'Naturwunder', 'MS:natur', 5],
     ['karibik', 'Karibik', 'CU DO JM HT BS BB TT AG DM GD KN LC VC', 3],
     ['inseln', 'Inselstaaten', 'IS IE GB MT CY KKTC CV MG MU SC KM MV LK SG ID PH TW JP BH CU DO JM BS BB TT AG DM GD KN LC VC NZ FJ WS TO VU SB', 5],
     ['afrika', 'Afrika-Entdecker', 'AF', 10], ['suedam', 'Südamerika', 'SA', 6],
     ['eu50', 'EU zur Hälfte', EU, 14], ['eu80', 'EU-Profi', EU, 22], ['eu100', 'EU komplett', EU, 27],
     ['kont', 'Alle Kontinente', 'KONT', 6],
     ['l10', '10 Länder', 'ALLE', 10], ['l25', '25 Länder', 'ALLE', 25], ['l50', '50 Länder', 'ALLE', 50], ['l100', '100 Länder', 'ALLE', 100],
-    ['orte50', 'Stadtsammler', 'ORTE', 50], ['tr27', 'Türkei-Kenner', 'ST:TR', 27], ['tr81', 'Alle 81 Il', 'ST:TR', 81], ['de20', 'Deutschland-Kenner', 'ST:DE', 20]
+    ['orte50', 'Stadtsammler', 'ORTE', 50], ['tr27', 'Türkei-Kenner', 'ST:TR', 27], ['tr81', 'Alle 81 Il', 'ST:TR', 81], ['de20', 'Deutschland-Kenner', 'ST:DE', 20], ['ms10', '10 Must-Sees', 'MS', 10], ['ms25', '25 Must-Sees', 'MS', 25]
   ].map(([id, name, l, ziel]) => {
-    const liste = /^(ALLE|KONT|ORTE|ST:)/.test(l) ? null : l === 'AF' || l === 'SA' ? laender.filter(c => c.k === l).map(c => c.a2) : l.split(' ');
+    const liste = /^(ALLE|KONT|ORTE|ST:|MS)/.test(l) ? null : l === 'AF' || l === 'SA' ? laender.filter(c => c.k === l).map(c => c.a2) : l.split(' ');
     return {id, get name() { return t(name); }, art: l, liste, ziel: ziel || liste.length};
   });
   const landVon = a2 => laender.find(c => c.a2 === a2);
-  const stand = a => a.liste ? a.liste.filter(x => besucht.has(x)).length : a.art === 'ALLE' ? besucht.size : a.art === 'ORTE' ? orteZahl()
+  const mustZahl = g => st.m.filter(id => { const m = mustVon(id); return m && (!g || m.g === g); }).length;
+  const stand = a => a.liste ? a.liste.filter(x => besucht.has(x)).length : a.art.startsWith('MS') ? mustZahl(a.art.slice(3)) : a.art === 'ALLE' ? besucht.size : a.art === 'ORTE' ? orteZahl()
     : a.art === 'KONT' ? KO.filter(kk => laender.some(c => c.k === kk && besucht.has(c.a2))).length : orte(landVon(a.art.slice(3))).length;
-  const einheit = a => t(a.art === 'KONT' ? 'Kontinenten' : /^(ORTE|ST:)/.test(a.art) ? 'Orten' : 'Ländern');
+  const einheit = a => t(a.art === 'KONT' ? 'Kontinenten' : /^(ORTE|ST:|MS)/.test(a.art) ? 'Orten' : 'Ländern');
   const fertigeAbz = () => ABZ.filter(a => stand(a) >= a.ziel);
   let abzVorher = null;
   function abzPruefen(feiern) {
@@ -517,12 +566,17 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     return `<i class="ring${da ? ' da' : ''}${gross ? ' gross' : ''}" style="--p:${z / a.ziel * 100}%"><img src="${MEDAILLEN.bild(a.id)}" alt="" loading="lazy"></i>`; };
   const geschenk = () => PARTNER.abzCode ? `<div class="rabatt"><b>${t`Dein Geschenk`}</b>${rabatt(t(PARTNER.abzText), t`Für dein Abzeichen, beim Bezahlen eingeben`, PARTNER.abzCode, PARTNER.esim + sp() + '?utm_source=weltkarte', t`eSIM holen`)}</div><p class="klein">${t`Anzeige: eSIM aus unserem Shop eSIMurg`}</p>` : '';
   function feier(a) {
-    dialog(`<div class="feier">${ring(a, true)}<h2>${t`Abzeichen geschafft: ${a.name}`}</h2><p>${a.liste && a.liste.length === a.ziel ? t`Du warst in allen ${a.ziel} Ländern.` : a.art === 'KONT' ? t`Du warst auf allen Kontinenten dieser Karte.` : t`Du warst in ${stand(a)} ${einheit(a)}${a.liste ? t(' davon') : ''}.`}</p>
+    dialog(`<div class="feier">${ring(a, true)}<h2>${t`Abzeichen geschafft: ${a.name}`}</h2><p>${a.liste && a.liste.length === a.ziel ? t`Du warst in allen ${a.ziel} Ländern.` : a.art === 'KONT' ? t`Du warst auf allen Kontinenten dieser Karte.` : a.art.startsWith('MS') ? t`Du hast ${stand(a)} Must-Sees gesehen.` : t`Du warst in ${stand(a)} ${einheit(a)}${a.liste ? t(' davon') : ''}.`}</p>
       ${geschenk()}
       <div class="knoepfe"><button class="haupt" data-abzteilen="${a.id}">${t`In der Story zeigen`}</button><button data-d="zu">${t`Weiter`}</button></div></div>`);
   }
   function abzDialog(a) {
-    const z = stand(a); if (!a.liste) return z >= a.ziel ? feier(a) : dialog(`<div class="feier">${ring(a, true)}<h2>${a.name}</h2><p>${t`${z} von ${a.ziel} ${einheit(a)} geschafft.`}</p>${a.art.startsWith('ST:') ? `<div class="knoepfe"><button class="haupt" data-zuland="${a.art.slice(3)}">${t`Orte ansehen`}</button></div>` : ''}</div>`);
+    const z = stand(a);
+    if (a.art.startsWith('MS')) { const l = MUSTL.filter(m => !a.art.slice(3) || m.g === a.art.slice(3)), da = new Set(st.m);
+      return dialog(`<div class="feier">${ring(a, true)}<h2>${a.name}</h2><p>${t`${Math.min(z, a.ziel)} von ${a.ziel} geschafft.`}</p></div>${z >= a.ziel ? geschenk() : ''}` +
+        (a.art.length > 2 ? `<div class="abzl">${l.sort((x, y) => da.has(y.id) - da.has(x.id)).map(m => `<button data-zumust="${m.id}" class="${da.has(m.id) ? 'an' : ''}">${flagge(m.a2)} ${esc(m.n[sp()])}${da.has(m.id) ? ' ✓' : ''}</button>`).join('')}</div>` : '') +
+        `<div class="knoepfe">${z >= a.ziel ? `<button class="haupt" data-abzteilen="${a.id}">${t`In der Story zeigen`}</button>` : ''}<button${z >= a.ziel ? '' : ' class="haupt"'} data-zumust="">${t`Must-Sees ansehen`}</button></div>`); }
+    if (!a.liste) return z >= a.ziel ? feier(a) : dialog(`<div class="feier">${ring(a, true)}<h2>${a.name}</h2><p>${t`${z} von ${a.ziel} ${einheit(a)} geschafft.`}</p>${a.art.startsWith('ST:') ? `<div class="knoepfe"><button class="haupt" data-zuland="${a.art.slice(3)}">${t`Orte ansehen`}</button></div>` : ''}</div>`);
     const l = a.liste.map(landVon).filter(Boolean).sort((x, y) => besucht.has(y.a2) - besucht.has(x.a2));
     dialog(`<div class="feier">${ring(a, true)}<h2>${a.name}</h2><p>${t`${Math.min(z, a.ziel)} von ${a.ziel} geschafft.`}</p></div>
       ${z >= a.ziel ? geschenk() : ''}<div class="abzl">${l.map(c => `<button data-zuland="${c.a2}" class="${besucht.has(c.a2) ? 'an' : ''}">${flagge(c.a2)} ${esc(c.name)}${besucht.has(c.a2) ? ' ✓' : ''}</button>`).join('')}</div>
@@ -697,6 +751,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     const wl = laender.filter(c => wunsch.has(c.a2) && !besucht.has(c.a2));
     const kopfteil = wl.length ? `<h3><span>${t`Will ich hin`}</span><span>${wl.length}</span></h3>` + wl.map(wunschZeile).join('') : '';
     if (reiter === 'abz') return spielteil();
+    if (reiter === 'must') return mustTeil();
     if (reiter === 'freunde') return rangliste();
     const merk = besucht.size >= 3 && !code && !nurVorschau ? `<button class="merk" data-sichern>${t`Damit nichts verloren geht:`} <u>${t`Karte sichern`}</u></button>` : '';
     const ig = /Instagram|FBAN|FBAV/.test(navigator.userAgent) && !code && !nurVorschau && !lies('weltkarte.igtipp', 0)
@@ -706,6 +761,55 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       const z = l.filter(c => besucht.has(c.a2)).length;
       return `<h3 id="kont-${kk}"><span>${t(KN[kk])}</span><span>${t`${z} von ${l.length}`}</span></h3>` + l.map(landZeile).join('');
     }).join('') + fuss();
+  }
+
+  // ---------- Must-Sees ----------
+  let mustFokus = null;
+  const mustAn = () => reiter === 'must' && !aktuell && !suche;
+  function mustTeil() {
+    const da = new Set(st.m), z = MUSTL.filter(m => da.has(m.id)).length, p = Math.round(z / MUSTL.length * 100);
+    return `<div class="fortschritt"><b>${z}</b><span>${t`von ${MUSTL.length} Must-Sees gesehen`}</span><div class="balken"><div style="width:${p}%"></div></div></div><p class="mustintro">${t`Die berühmtesten Orte der Welt. Tippe auf einen Ort, dann zeigt ihn die Karte.`}</p>` +
+      MUST_GRUPPEN.map(([g, name]) => { const l = MUSTL.filter(m => m.g === g);
+        return `<h3><span>${t(name)}</span><span>${t`${l.filter(m => da.has(m.id)).length} von ${l.length}`}</span></h3>` + l.map(m => mustZeile(m, da.has(m.id))).join(''); }).join('') +
+      `<p class="probe">${t`Anzeige: Tickets über GetYourGuide (Partnerlinks).`}</p>`;
+  }
+  function mustZeile(m, an) {
+    const c = landVon(m.a2), nm = m.n[sp()];
+    return `<div class="zeile${m.id === mustFokus ? ' fokus' : ''}"><button class="auf" data-must="${m.id}"><span class="fl">${flagge(m.a2)}</span><span class="nm">${esc(nm)}<small>${c ? esc(c.name) : ''}${m.id === 'mekka' || m.id === 'medina' ? ' · ' + t`nur für Muslime` : ''}</small></span></button>` +
+      (m.gyg ? gygKnopf(gygSeite(m.gyg), t`Tickets`, true, t`Tickets für ${nm} (Anzeige)`) : '') + haken(an, `data-mhaken="${m.id}"`, t`${nm} gesehen`) + '</div>';
+  }
+  function mpinsLage() { mpins.selectAll('g').attr('transform', m => { const p = proj([m.lng, m.lat]); return `translate(${p[0]},${p[1]})`; }); }
+  function mustPins() {
+    const d = mustAn() ? MUSTL : [], da = new Set(st.m);
+    for (const [ebene, flachE] of [[mpins, true], [gMust, false]]) {
+      const sel = ebene.selectAll('g').data(d, m => m.id).join(en => {
+        const n = en.append('g'); n.append('circle'); n.append('text');
+        if (flachE) n.on('click', (e, m) => { e.stopPropagation(); mustZeigen(m); });
+        else { n.select('circle').attr('r', 5.5).attr('stroke-width', 1.5); n.select('text').attr('font-size', 13).attr('dy', -12).attr('stroke-width', 3); }
+        return n;
+      });
+      sel.classed('an', m => da.has(m.id)).classed('fokus', m => m.id === mustFokus);
+      sel.select('text').text(m => m.n[sp()]);
+      ebene.selectAll('g.fokus').raise();
+    }
+    mpinsLage(); groessen(); if (globus) nachBild();
+  }
+  function mustZeigen(m) {
+    mustFokus = m.id;
+    if (!desktop()) hoehe('klein');
+    zeichneBlatt();
+    const h = desktop() ? null : hoehePx('klein');
+    if (!flach && globus) globus.land([[m.lng - 2.5, m.lat - 1.8], [m.lng + 2.5, m.lat + 1.8]], h);
+    else { const p = proj([m.lng, m.lat]), v = sichtbar(h); svg.transition().duration(ruhig ? 0 : 750).call(zoom.transform, d3.zoomIdentity.translate(v.x + v.w / 2, v.y + v.h / 2).scale(14).translate(-p[0], -p[1])); }
+  }
+  function mustHaken(id) {
+    merken();
+    const m = mustVon(id), i = st.m.indexOf(id), nm = m.n[sp()];
+    if (i >= 0) st.m.splice(i, 1); else { st.m.push(id); besucht.add(m.a2); }
+    alles();
+    const neu = abzPruefen(i < 0);
+    toast((i < 0 ? t`${nm} abgehakt` : t`${nm} entfernt`) + (neu ? ' · 🏅 ' + neu.name : ''), true);
+    if (i < 0) behaltenFragen();
   }
 
   function planen(c) {
@@ -748,6 +852,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       inhalt.innerHTML = liste();
     }
     inhalt.scrollTop = pos;
+    mustPins();
   }
 
   function alles() { st.l = [...besucht]; st.w = [...wunsch]; sichern(); malen(); kopf(); zeichneBlatt(); }
@@ -943,6 +1048,8 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     if (e.target.closest('[data-code]')) return codeKopieren(e);
     const zl = e.target.closest('[data-zuland]'), at = e.target.closest('[data-abzteilen]'), fw = e.target.closest('[data-fweg]');
     if (zl) { $('#dialog').hidden = true; return oeffne(landVon(zl.dataset.zuland)); }
+    const zm = e.target.closest('[data-zumust]');
+    if (zm) { $('#dialog').hidden = true; if (aktuell) schliessen(); if (suche) { suche = ''; $('#suche').value = ''; } reiter = 'must'; $('#inhalt').scrollTop = 0; const m = mustVon(zm.dataset.zumust); if (m) mustZeigen(m); else { if (!desktop()) hoehe('mitte'); zeichneBlatt(); } return; }
     if (at) { $('#dialog').hidden = true; return bild(ABZ.find(a => a.id === at.dataset.abzteilen)); }
     if (fw) { freunde = freunde.filter(f => f.id !== fw.dataset.fweg); schreib('weltkarte.freunde', freunde); zeichneBlatt(); $('#dialog').hidden = true; return; }
     if (e.target.closest('[data-challenge]')) return dialogChallenge();
@@ -977,6 +1084,9 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   $('#inhalt').addEventListener('toggle', e => { if (e.target.matches('.inde')) { inDeAuf = e.target.open; try { localStorage.setItem('weltkarte.inde', inDeAuf ? '1' : '0'); } catch (x) {} } }, true);
   $('#inhalt').addEventListener('click', e => {
     if (e.target.closest('[data-igweg]')) { schreib('weltkarte.igtipp', 1); return zeichneBlatt(); }
+    const mu = e.target.closest('[data-must]'), mh = e.target.closest('[data-mhaken]');
+    if (mh) return mustHaken(mh.dataset.mhaken);
+    if (mu) return mustZeigen(mustVon(mu.dataset.must));
     const h = e.target.closest('[data-land]'), s = e.target.closest('[data-stadt]'), o = e.target.closest('[data-auf]');
     const finde = a2 => laender.find(c => c.a2 === a2);
     const wu = e.target.closest('[data-wunsch]');

@@ -31,6 +31,10 @@ window.MEDAILLEN = (() => {
     tr27: ['#e0453a', '#83131a', 's', `<path d="M40 31h20q1 8-3 15t2 17q1 4-3 5H44q-4-1-3-5 6-10 2-17t-3-15z" fill="${S}"/><path d="M41 37h18q-1 5-3 9t2 17q1 3-2 3H44q-3 0-2-3 6-11 2-17-2-4-3-9z" fill="#b3261c"/><ellipse cx="50" cy="71" rx="17" ry="3.600" fill="${W}"/><path d="M40 31h20" stroke="#fff" stroke-width="2.500"/>`],
     tr81: ['#e8382f', '#8c0f16', 'g', `<path d="M55 31a20 20 0 1 0 0 38 16 16 0 1 1 0-38z" fill="${W}"/><g transform="rotate(-18 63 50)">${stern(63, 50, 9)}</g>`],
     de20: ['#4b4f5c', '#15171d', 'g', `<path d="M44 29h12v6H44zM28 37h44v5H28zM26 43h48v5H26z" fill="${W}"/><path d="M28 49h4v19h-4zM36 49h4v19h-4zM44 49h4v19h-4zM52 49h4v19h-4zM60 49h4v19h-4zM68 49h4v19h-4z" fill="${W}"/><path d="M25 69h50v3H25z" fill="#ffdf6b"/>`],
+    pilger: ['#3f8a7a', '#123f37', 'g', `<path d="M34 71V47q0-15 16-20 16 5 16 20v24h-7V48q0-9-9-13-9 4-9 13v23z" fill="${W}"/><path d="M45 71V55q0-5 5-7 5 2 5 7v16z" fill="${S}"/>${stern(50, 20, 4.5)}<path d="M27 71h46v3H27z" fill="${W}"/>`],
+    natur: ['#4f9a5c', '#164a24', 'g', `<circle cx="66" cy="33" r="6" fill="${S}"/><path d="M22 68 40 38l8 12 10-18 20 36z" fill="${W}"/><path d="M40 38l-5 8 5-2 4 3zM58 32l-5 9 5-2 4 3z" fill="#164a24"/>${welle(75)}`],
+    ms10: ['#a8743a', '#4a2a0d', 's', `<path d="M50 22q11 0 11 11 0 8-11 20-11-12-11-20 0-11 11-11z" fill="${W}"/><circle cx="50" cy="33" r="4" fill="#4a2a0d"/>` + text('10', 72, 18)],
+    ms25: ['#a8743a', '#4a2a0d', 'g', `<path d="M50 22q11 0 11 11 0 8-11 20-11-12-11-20 0-11 11-11z" fill="${W}"/><circle cx="50" cy="33" r="4" fill="#4a2a0d"/>` + text('25', 72, 18)],
     orte50: ['#6a6fe0', '#272a7c', 'g', `<path d="M27 70V48h10v22zM63 70V44h10v26z" fill="${S}"/><path d="M38 70V36h11v34zM51 70V42l5-11 5 11v28z" fill="${W}"/><path d="M41 41h5M41 47h5M41 53h5M41 59h5" stroke="#4a4ec0" stroke-width="2.200"/><path d="M25 70h50v3H25z" fill="${W}"/>`]
   };
   // Schlichter Stil (2026-12-22): dunkle Scheibe, feiner Metallring, Motiv als flache Linie in Metallfarbe. Kein Glanz, keine Zacken.
