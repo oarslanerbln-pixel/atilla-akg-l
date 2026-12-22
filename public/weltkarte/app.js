@@ -70,7 +70,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=41`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=42`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -156,7 +156,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=41'), laden('daten/laender.json?v=41'), laden('daten/staedte.json?v=41'), laden('daten/gyg.json?v=41'), laden('daten/esim.json?v=41'), laden('daten/check24.json?v=41')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=42'), laden('daten/laender.json?v=42'), laden('daten/staedte.json?v=42'), laden('daten/gyg.json?v=42'), laden('daten/esim.json?v=42'), laden('daten/check24.json?v=42')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -429,7 +429,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=41');
+      const m = await import('./globus.js?v=42');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
@@ -800,47 +800,51 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   async function bild(abz) {
     const zeig = abz && abz.id ? [abz] : fertigeAbz().filter((a, i, l) => !l.some((b, j) => j > i && b.art === a.art)).slice(-3);   // je Reihe nur die höchste Stufe
     const medaillen = await Promise.all(zeig.map(a => new Promise(ok => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = MEDAILLEN.bild(a.id); })));
-    try { await document.fonts.ready; } catch (e) {}
+    try { await Promise.all(['200 100px Inter', '400 100px Inter', '500 100px Inter'].map(f => document.fonts.load(f))); } catch (e) {}
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
     const x = cv.getContext('2d');
-    x.fillStyle = '#0f4c5c'; x.fillRect(0, 0, 1080, 1920);
+    // Edel-Stil wie die Karte: dunkler Grund, eine Schrift (Inter), feine Linien, Orange nur für Besuchtes
+    const sperr = v => { if ('letterSpacing' in x) x.letterSpacing = v; };
+    x.fillStyle = '#0c1a1e'; x.fillRect(0, 0, 1080, 1920);
     const n = besucht.size;
-    x.fillStyle = '#fff'; x.font = '700 64px Outfit, sans-serif'; x.fillText(meinName ? t`${meinName} war in` : t`Ich war in`, 80, 210);
-    x.fillStyle = '#ff5a36'; x.font = '800 250px Outfit, sans-serif'; x.fillText(String(n), 66, 440);
-    x.fillStyle = '#fff'; x.font = '700 76px Outfit, sans-serif'; x.fillText(t`von ${ALLE} Ländern`, 80, 540);
+    x.fillStyle = 'rgba(244,239,230,.6)'; x.font = '500 28px Inter, sans-serif'; sperr('6px'); x.fillText(t`Meine Weltkarte`.toLocaleUpperCase(sp() === 'tr' ? 'tr-TR' : 'de-DE'), 80, 150); sperr('0px');
+    x.fillStyle = '#f4efe6'; x.font = '400 56px Inter, sans-serif'; x.fillText(meinName ? t`${meinName} war in` : t`Ich war in`, 80, 240);
+    x.fillStyle = '#ff6a45'; x.font = '200 260px Inter, sans-serif'; sperr('-8px'); x.fillText(String(n), 62, 470); sperr('0px');
+    x.fillStyle = '#f4efe6'; x.font = '300 68px Inter, sans-serif'; x.fillText(t`von ${ALLE} Ländern`, 80, 560);
     zeig.forEach((a, i) => {   // geschaffte Abzeichen oben rechts
       const gr = zeig.length === 1, cx = gr ? 840 : 900, cy = gr ? 360 : 200 + i * 165, rr = gr ? 130 : 58;
       if (medaillen[i]) x.drawImage(medaillen[i], cx - rr, cy - rr, rr * 2, rr * 2);
       x.textAlign = 'center';
-      x.fillStyle = '#ffd27a'; x.font = `700 ${gr ? 40 : 26}px Outfit, sans-serif`; x.fillText(a.name, cx, cy + rr + (gr ? 56 : 34)); x.textAlign = 'left';
+      x.fillStyle = '#d8bd84'; x.font = `500 ${gr ? 36 : 24}px Inter, sans-serif`; x.fillText(a.name, cx, cy + rr + (gr ? 56 : 34)); x.textAlign = 'left';
     });
     const p2 = d3.geoNaturalEarth1().fitExtent([[40, 620], [1040, 1180]], {type: 'Sphere'});
     const pf = d3.geoPath(p2, x);
-    x.beginPath(); pf({type: 'Sphere'}); x.fillStyle = '#145e70'; x.fill();
-    x.lineWidth = 0.7; x.strokeStyle = '#0f4c5c';
+    x.beginPath(); pf({type: 'Sphere'}); x.fillStyle = '#13292e'; x.fill();
+    x.lineWidth = 0.7; x.strokeStyle = '#0c1a1e';
     for (const f of feats) {
       x.beginPath(); pf(f);
-      x.fillStyle = (f.c && fuellung(f.c)) || 'rgba(244,236,220,' + (f.c ? 1 : .55) + ')';
+      x.fillStyle = (f.c && fuellung(f.c)) || 'rgba(244,239,230,' + (f.c ? .9 : .32) + ')';
       x.fill(); x.stroke();
     }
     for (const c of klein) if (besucht.has(c.a2)) {
       const [a, b] = p2([c.lng, c.lat]); x.beginPath(); x.arc(a, b, 6, 0, 7); x.fillStyle = '#ff7d5c'; x.fill();
     }
     let y = 1290;
-    x.font = '600 40px Inter, sans-serif';
+    x.font = '400 36px Inter, sans-serif';
     for (const kk of KO) {
       const z = laender.filter(c => c.k === kk && besucht.has(c.a2)).length;
-      x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(t(KN[kk]), 80, y + 14);
-      x.fillStyle = 'rgba(255,255,255,.16)'; rund(x, 450, y - 12, 420, 24);
-      x.fillStyle = '#ff5a36'; if (z) rund(x, 450, y - 12, Math.max(24, 420 * z / gesamt[kk]), 24);
-      x.fillStyle = '#ffd2c4'; x.textAlign = 'right'; x.fillText(`${z}/${gesamt[kk]}`, 1000, y + 14);
+      x.fillStyle = '#f4efe6'; x.textAlign = 'left'; x.fillText(t(KN[kk]), 80, y + 13);
+      x.fillStyle = 'rgba(244,239,230,.14)'; rund(x, 450, y - 3, 420, 6);
+      x.fillStyle = '#ff6a45'; if (z) rund(x, 450, y - 3, Math.max(6, 420 * z / gesamt[kk]), 6);
+      x.fillStyle = 'rgba(244,239,230,.7)'; x.textAlign = 'right'; x.fillText(`${z}/${gesamt[kk]}`, 1000, y + 14);
       y += 76;
     }
     x.textAlign = 'left';
-    x.fillStyle = '#fff'; x.font = '800 64px Outfit, sans-serif';
+    x.fillStyle = 'rgba(244,239,230,.2)'; x.fillRect(80, 1720, 920, 1);
+    x.fillStyle = '#f4efe6'; x.font = '300 58px Inter, sans-serif';
     x.fillText(t`${Math.round(n / ALLE * 100)} % der Welt. Und du?`, 80, 1808);
-    x.fillStyle = '#ffd2c4'; x.font = '700 38px Outfit, sans-serif'; x.fillText(heim().slice(8), 80, 1878);
-    x.textAlign = 'right'; x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '600 34px Outfit, sans-serif'; x.fillText('@atillabarbarossa', 1000, 1878); x.textAlign = 'left';
+    x.fillStyle = '#d8bd84'; x.font = '500 34px Inter, sans-serif'; x.fillText(heim().slice(8), 80, 1878);
+    x.textAlign = 'right'; x.fillStyle = 'rgba(244,239,230,.6)'; x.font = '400 32px Inter, sans-serif'; x.fillText('@atillabarbarossa', 1000, 1878); x.textAlign = 'left';
     $('#bildimg').src = cv.toDataURL('image/png');
     bildBlob = await new Promise(r => cv.toBlob(r, 'image/png'));
     $('#bild').hidden = false;
