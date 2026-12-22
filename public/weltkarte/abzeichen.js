@@ -7,7 +7,7 @@ window.MEDAILLEN = (() => {
   const text = (t, y, g) => `<text x="50" y="${y}" font-family="Outfit,Arial,sans-serif" font-weight="800" font-size="${g}" text-anchor="middle" fill="#fff">${t}</text>`;
   const welle = y => `<path d="M27 ${y}q4-4 7.7 0t7.7 0 7.7 0 7.7 0 7.7 0 7.7 0" fill="none" stroke="${S}" stroke-width="2.6" stroke-linecap="round"/>`;
   const lorbeer = [-1, 1].map(s => kreis(9).slice(0, 6).map((_, i) => { const a = (100 + i * 25) * Math.PI / 180, x = 50 - s * 28 * Math.sin(a - Math.PI / 2 + Math.PI / 2) , y = 50 - 28 * Math.cos(a); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.5" ry="5.4" fill="#ffe3a0" transform="rotate(${s * (180 - (100 + i * 25) + 62)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join('')).join('');
-  const zahl = n => lorbeer + text(n, n === '100' ? 57 : 59, n === '100' ? 21 : 27);
+  const zahl = n => text(n, n === '100' ? 56 : 58, n === '100' ? 24 : 30) + '<path d="M40 67h20" stroke="#fff" stroke-width="1.200"/>';
   const eu = n => kreis(12).map(a => stern(50 + 25 * Math.sin(a * Math.PI / 180), 50 - 25 * Math.cos(a * Math.PI / 180), 4, '#ffdf6b')).join('') + text(n, n === '100' ? 56 : 57, n === '100' ? 18 : 21);
   const palme = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 26Q-4 10 2-2L5-1Q1 12 4 26z" fill="${S}"/>${[-158, -118, -72, -30, 8].map(r => `<path d="M3-2Q13-10 24 0Q13-3 3-2z" fill="#fff" transform="rotate(${r} 3 -2)"/>`).join('')}</g>`;
   const M = {
@@ -33,10 +33,13 @@ window.MEDAILLEN = (() => {
     de20: ['#4b4f5c', '#15171d', 'g', `<path d="M44 29h12v6H44zM28 37h44v5H28zM26 43h48v5H26z" fill="${W}"/><path d="M28 49h4v19h-4zM36 49h4v19h-4zM44 49h4v19h-4zM52 49h4v19h-4zM60 49h4v19h-4zM68 49h4v19h-4z" fill="${W}"/><path d="M25 69h50v3H25z" fill="#ffdf6b"/>`],
     orte50: ['#6a6fe0', '#272a7c', 'g', `<path d="M27 70V48h10v22zM63 70V44h10v26z" fill="${S}"/><path d="M38 70V36h11v34zM51 70V42l5-11 5 11v28z" fill="${W}"/><path d="M41 41h5M41 47h5M41 53h5M41 59h5" stroke="#4a4ec0" stroke-width="2.200"/><path d="M25 70h50v3H25z" fill="${W}"/>`]
   };
-  const METALL = {g: ['#fff3c4', '#eab03a', '#a86a10', '#ffe08a'], s: ['#ffffff', '#bcc5ce', '#75808b', '#eef2f5'], b: ['#ffe0c2', '#cf8a52', '#7d431d', '#f0b98a']};
-  const svg = id => { const [hell, dunkel, m, motiv] = M[id], c = METALL[m];
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400"><defs><linearGradient id="m" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".4" stop-color="${c[1]}"/><stop offset=".72" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient><linearGradient id="n" x1=".9" y1="1" x2=".1" y2="0"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient><radialGradient id="e" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="${hell}"/><stop offset="1" stop-color="${dunkel}"/></radialGradient><clipPath id="k"><circle cx="50" cy="50" r="38"/></clipPath><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.200" stdDeviation=".9" flood-color="#000" flood-opacity=".35"/></filter></defs>
-<g fill="url(#m)">${kreis(36).map(r => `<circle cx="50" cy="3.800" r="3.300" transform="rotate(${r} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="46.500"/></g><circle cx="50" cy="50" r="41.500" fill="url(#n)"/><circle cx="50" cy="50" r="38" fill="url(#e)"/><g filter="url(#s)">${motiv}</g><g clip-path="url(#k)"><ellipse cx="42" cy="17" rx="44" ry="22" fill="#fff" opacity=".13"/></g></svg>`; };
+  // Schlichter Stil (2026-12-22): dunkle Scheibe, feiner Metallring, Motiv als flache Linie in Metallfarbe. Kein Glanz, keine Zacken.
+  const METALL = {g: '#d8bd84', s: '#c9ced3', b: '#c39066'}, GRUND = '#13252a';
+  const hell = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > .6; };
+  const svg = id => { const m = M[id], c = METALL[m[2]];
+    const motiv = m[3].replace(/rgba\(255,255,255,\.55\)/g, c + '" opacity=".5').replace(/#[0-9a-f]{6}\b|#fff\b/gi, h => h.toLowerCase() === '#fff' || hell(h) ? c : GRUND)
+      .replace(/font-family="[^"]*" font-weight="800"/g, 'font-family="Inter,Helvetica,Arial,sans-serif" font-weight="300"');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400"><circle cx="50" cy="50" r="47" fill="${GRUND}"/><circle cx="50" cy="50" r="45.500" fill="none" stroke="${c}" stroke-width="1.600"/><circle cx="50" cy="50" r="41.500" fill="none" stroke="${c}" stroke-width=".5" opacity=".45"/><g transform="translate(50 50) scale(.86) translate(-50 -50)">${motiv}</g></svg>`; };
   const fertig = {};
   return {bild: id => fertig[id] || (fertig[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(id))), ids: Object.keys(M)};
 })();
