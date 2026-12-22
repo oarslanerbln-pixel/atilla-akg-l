@@ -70,7 +70,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=43`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=44`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -156,7 +156,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=43'), laden('daten/laender.json?v=43'), laden('daten/staedte.json?v=43'), laden('daten/gyg.json?v=43'), laden('daten/esim.json?v=43'), laden('daten/check24.json?v=43')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=44'), laden('daten/laender.json?v=44'), laden('daten/staedte.json?v=44'), laden('daten/gyg.json?v=44'), laden('daten/esim.json?v=44'), laden('daten/check24.json?v=44')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -429,7 +429,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=43');
+      const m = await import('./globus.js?v=44');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
@@ -472,7 +472,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     $('#prozent').textContent = t`${Math.round(n / ALLE * 100)} % der Welt`;
     $('#chips').innerHTML = KO.map(kk => {
       const z = laender.filter(c => c.k === kk && besucht.has(c.a2)).length;
-      return `<span class="chip">${t(KN[kk])}<b>${z}/${gesamt[kk]}</b></span>`;
+      return `<button class="chip" data-kont="${kk}">${t(KN[kk])}<b>${z}/${gesamt[kk]}</b></button>`;
     }).join('');
   }
 
@@ -647,6 +647,17 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     zeichneBlatt();
   });
   const hoehe = h => { blatt.dataset.h = h; document.body.dataset.h = h; };
+  // Kontinent-Leiste oben: Tippen springt in der Länderliste zu diesem Kontinent (Wunsch eines Nutzers, 2026-12-22)
+  $('#chips').addEventListener('click', e => {
+    const b = e.target.closest('[data-kont]'); if (!b) return;
+    if (aktuell) schliessen();
+    if (suche) { suche = ''; $('#suche').value = ''; }
+    reiter = 'land';
+    if (!desktop() && blatt.dataset.h !== 'max') hoehe('max');
+    zeichneBlatt();
+    const inhalt = $('#inhalt'), h = $('#kont-' + b.dataset.kont);
+    if (h) inhalt.scrollTo({top: inhalt.scrollTop + h.getBoundingClientRect().top - inhalt.getBoundingClientRect().top - 4, behavior: ruhig ? 'auto' : 'smooth'});
+  });
   const kopfUnten = () => $('#kopf').getBoundingClientRect().bottom + 6;
   const kopfMass = () => document.body.style.setProperty('--kopf', kopfUnten() + 'px');
   new ResizeObserver(kopfMass).observe($('#kopf'));
@@ -693,7 +704,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     return ig + merk + kopfteil + KO.map(kk => {
       const l = laender.filter(c => c.k === kk);
       const z = l.filter(c => besucht.has(c.a2)).length;
-      return `<h3><span>${t(KN[kk])}</span><span>${t`${z} von ${l.length}`}</span></h3>` + l.map(landZeile).join('');
+      return `<h3 id="kont-${kk}"><span>${t(KN[kk])}</span><span>${t`${z} von ${l.length}`}</span></h3>` + l.map(landZeile).join('');
     }).join('') + fuss();
   }
 
