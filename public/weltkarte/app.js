@@ -83,8 +83,8 @@ const MUSTL = Object.entries(MUST).flatMap(([g, l]) => l.map(([id, a2, lat, lng,
 // Ein Land zählt, wenn ein deutlicher Teil dazugehörte; Quellen und Grenzfälle stehen in imperien-quellen.md.
 const REICHE = [
   ['rom', 'Römisches Reich', 'um 117, unter Kaiser Trajan', [-9, 26, 46, 55], 'IT VA SM ES PT AD FR MC BE LU NL DE CH LI AT SI HR HU BA ME AL XK MK GR BG RS RO GB MT CY KKTC TR SY LB IL PS JO EG LY TN DZ MA AM IQ SA', [10, 20, 35]],
-  ['osman', 'Osmanisches Reich', 'zu verschiedenen Zeiten, mit Vasallen und Schutzgebieten', [2, 9, 50, 49], 'TR KKTC CY GR BG MK XK AL ME BA RS HR HU SK RO UA SY LB IL PS JO IQ KW SA YE EG LY TN DZ MD GE AM AZ IR RU QA SD SS UG ER DJ SO ET TD NE ID', [8, 18, 28],
-    {MD: 'Fürstentum Moldau, Vasall', GE: 'Westgeorgien, Vasallen', AM: 'zeitweise, 16. und 18. Jahrhundert', AZ: 'zeitweise, 16. und 18. Jahrhundert', IR: 'Täbris, zeitweise', RU: 'Asow und Taman, Provinz Kefe', QA: '1871 bis 1915', SD: 'Sawakin, später über Ägypten', SS: 'über Ägypten, 19. Jahrhundert', UG: 'Norden, über Ägypten',
+  ['osman', 'Osmanisches Reich', 'zu verschiedenen Zeiten, mit Vasallen und Schutzgebieten', [-8, 9, 50, 49], 'TR KKTC CY GR BG MK XK AL ME BA RS HR HU SK RO UA SY LB IL PS JO IQ KW SA YE EG LY TN DZ MD GE AM AZ IR RU QA SD SS UG ER DJ SO ET TD NE MA ID', [8, 18, 28],
+    {MD: 'Fürstentum Moldau, Vasall', GE: 'Westgeorgien, Vasallen', AM: 'zeitweise, 16. und 18. Jahrhundert', AZ: 'zeitweise, 16. und 18. Jahrhundert', IR: 'Täbris, zeitweise', RU: 'Asow und Taman, Provinz Kefe', QA: '1871 bis 1915', SD: 'Sawakin, später über Ägypten', SS: 'über Ägypten, 19. Jahrhundert', UG: 'Norden, über Ägypten', MA: 'Fès, kurz 1554 und 1576 bis 1578',
       ER: 'Massaua, Provinz Habesch', DJ: 'Küste, Provinz Habesch', SO: 'Zeila im Norden', ET: 'Harar, über Ägypten', TD: 'Tibesti und Wadai', NE: 'Oase Kawar; Agadez laut Überlieferung', ID: 'Sultanat Aceh, Schutzgebiet'}],
   ['hrr', 'Heiliges Römisches Reich', 'um 1250, zur Zeit der Staufer', [3, 42.5, 18, 54.5], 'DE AT CH LI LU BE NL CZ SI IT FR MC PL HR', [5, 9, 12]],
   ['habsburg', 'Habsburgerreich', 'Österreich-Ungarn, 1914', [9.5, 42, 26.5, 51], 'AT HU CZ SK SI HR BA PL UA RO RS ME IT', [5, 9, 12]],
@@ -117,7 +117,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=46`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=47`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -203,7 +203,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=46'), laden('daten/laender.json?v=46'), laden('daten/staedte.json?v=46'), laden('daten/gyg.json?v=46'), laden('daten/esim.json?v=46'), laden('daten/check24.json?v=46')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=47'), laden('daten/laender.json?v=47'), laden('daten/staedte.json?v=47'), laden('daten/gyg.json?v=47'), laden('daten/esim.json?v=47'), laden('daten/check24.json?v=47')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -499,7 +499,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=46');
+      const m = await import('./globus.js?v=47');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
