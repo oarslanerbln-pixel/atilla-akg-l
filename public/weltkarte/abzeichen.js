@@ -35,15 +35,23 @@ window.MEDAILLEN = (() => {
     natur: ['#4f9a5c', '#164a24', 'g', `<circle cx="66" cy="33" r="6" fill="${S}"/><path d="M22 68 40 38l8 12 10-18 20 36z" fill="${W}"/><path d="M40 38l-5 8 5-2 4 3zM58 32l-5 9 5-2 4 3z" fill="#164a24"/>${welle(75)}`],
     ms10: ['#a8743a', '#4a2a0d', 's', `<path d="M50 22q11 0 11 11 0 8-11 20-11-12-11-20 0-11 11-11z" fill="${W}"/><circle cx="50" cy="33" r="4" fill="#4a2a0d"/>` + text('10', 72, 18)],
     ms25: ['#a8743a', '#4a2a0d', 'g', `<path d="M50 22q11 0 11 11 0 8-11 20-11-12-11-20 0-11 11-11z" fill="${W}"/><circle cx="50" cy="33" r="4" fill="#4a2a0d"/>` + text('25', 72, 18)],
+    // Imperien: neutrale Zeichen, Metall je nach Stufe
+    rom: ['#13252a', '#13252a', 'b', `<path d="M22 30h56v5H22zM22 49h56v4H22z" fill="${W}"/><path d="M24 35h5v14h-5zM37.700 35h5v14h-5zM51.300 35h5v14h-5zM71 35h5v14h-5zM64 35h2v14h-2z" fill="${S}"/><path d="M24 53h52v19h-6V65a6.500 6.500 0 0 0-13 0v7h-0.500V72H43V65a6.500 6.500 0 0 0-13 0v7h-6z" fill="${W}"/>`],
+    osman: ['#13252a', '#13252a', 'b', `<path d="M50 22c9 8 13 17 12 25-1 7-6 11-12 11s-11-4-12-11c-1-8 3-17 12-25z" fill="${W}"/><path d="M35 26c-4 11-3 24 5 31M65 26c4 11 3 24-5 31" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><path d="M50 58v20" stroke="#fff" stroke-width="2.600"/><path d="M50 76c-3-9-10-13-18-13 1 8 8 13 18 13zM50 76c3-9 10-13 18-13-1 8-8 13-18 13z" fill="${S}"/>`],
+    hrr: ['#13252a', '#13252a', 'b', `<path d="M26 72V46q0-8 6-8t6 8q0-10 12-14 12 4 12 14 0-8 6-8t6 8v26z" fill="${W}"/><path d="M48.500 19h3v4h4v3h-4v6h-3v-6h-4v-3h4z" fill="${W}"/><path d="M26 64h48" stroke="#13252a" stroke-width="2"/><circle cx="50" cy="50" r="4.500" fill="#13252a"/><circle cx="32" cy="54" r="2.600" fill="#13252a"/><circle cx="68" cy="54" r="2.600" fill="#13252a"/>`],
+    habsburg: ['#13252a', '#13252a', 'b', `<path d="M31 40h38v16q0 13-19 21-19-8-19-21z" fill="none" stroke="#fff" stroke-width="2.600"/><path d="M31 49h38v10H31z" fill="${W}"/><path d="M34 35l-3-13 9 6 10-9 10 9 9-6-3 13z" fill="${W}"/>`],
+    mongol: ['#13252a', '#13252a', 'b', `<path d="M24 52 50 32l26 20z" fill="${W}"/><path d="M46 30h8v4h-8z" fill="${W}"/><path d="M27 55h46v17H56V60H44v12H27z" fill="${W}"/><path d="M50 32v20M40 40l-6 12M60 40l6 12" stroke="#13252a" stroke-width="1.600"/><path d="M22 75h56" stroke="${S}" stroke-width="2.600"/>`],
+    timur: ['#13252a', '#13252a', 'b', `<circle cx="50" cy="36" r="10.500" fill="none" stroke="#fff" stroke-width="5"/><circle cx="36" cy="60" r="10.500" fill="none" stroke="#fff" stroke-width="5"/><circle cx="64" cy="60" r="10.500" fill="none" stroke="#fff" stroke-width="5"/>`],
+    zar: ['#13252a', '#13252a', 'b', `<path d="M50 24c2 8 15 13 15 24 0 6-4 9-7 11H42c-3-2-7-5-7-11 0-11 13-16 15-24z" fill="${W}"/><path d="M50 14v10M46.500 18h7" stroke="#fff" stroke-width="2.200"/><path d="M42 61h16v15H42z" fill="${S}"/><path d="M43 57c-3-7-1-15 7-24M57 57c3-7 1-15-7-24" fill="none" stroke="#13252a" stroke-width="1.600"/>`],
     orte50: ['#6a6fe0', '#272a7c', 'g', `<path d="M27 70V48h10v22zM63 70V44h10v26z" fill="${S}"/><path d="M38 70V36h11v34zM51 70V42l5-11 5 11v28z" fill="${W}"/><path d="M41 41h5M41 47h5M41 53h5M41 59h5" stroke="#4a4ec0" stroke-width="2.200"/><path d="M25 70h50v3H25z" fill="${W}"/>`]
   };
   // Schlichter Stil (2026-12-22): dunkle Scheibe, feiner Metallring, Motiv als flache Linie in Metallfarbe. Kein Glanz, keine Zacken.
   const METALL = {g: '#d8bd84', s: '#c9ced3', b: '#c39066'}, GRUND = '#13252a';
   const hell = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > .6; };
-  const svg = id => { const m = M[id], c = METALL[m[2]];
+  const svg = (id, metall) => { const m = M[id], c = METALL[metall || m[2]];
     const motiv = m[3].replace(/rgba\(255,255,255,\.55\)/g, c + '" opacity=".5').replace(/#[0-9a-f]{6}\b|#fff\b/gi, h => h.toLowerCase() === '#fff' || hell(h) ? c : GRUND)
       .replace(/font-family="[^"]*" font-weight="800"/g, 'font-family="Inter,Helvetica,Arial,sans-serif" font-weight="300"');
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400"><circle cx="50" cy="50" r="47" fill="${GRUND}"/><circle cx="50" cy="50" r="45.500" fill="none" stroke="${c}" stroke-width="1.600"/><circle cx="50" cy="50" r="41.500" fill="none" stroke="${c}" stroke-width=".5" opacity=".45"/><g transform="translate(50 50) scale(.86) translate(-50 -50)">${motiv}</g></svg>`; };
   const fertig = {};
-  return {bild: id => fertig[id] || (fertig[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(id))), ids: Object.keys(M)};
+  return {bild: (id, metall) => fertig[id + (metall || '')] || (fertig[id + (metall || '')] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(id, metall))), ids: Object.keys(M)};
 })();
