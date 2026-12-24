@@ -79,6 +79,20 @@ const MUST = {
     ['fuji', 'JP', 35.3606, 138.7274, 'Mount Fuji', 'Fuji Dağı', 'Mount Fuji', 'mount-fuji-l7924']]
 };
 const MUSTL = Object.entries(MUST).flatMap(([g, l]) => l.map(([id, a2, lat, lng, de, tr, en, gyg]) => ({id, g, a2, lat, lng, n: {de, tr, en}, gyg})));
+// Imperien (Idee von Atilla, 2026-12-24): id, Name, Stand, Ausschnitt [West, Süd, Ost, Nord], heutige Länder, Stufen Bronze/Silber/Gold.
+// Ein Land zählt, wenn ein deutlicher Teil dazugehörte; Quellen und Grenzfälle stehen in imperien-quellen.md.
+const REICHE = [
+  ['rom', 'Römisches Reich', 'um 117, unter Kaiser Trajan', [-9, 26, 46, 55], 'IT VA SM ES PT AD FR MC BE LU NL DE CH LI AT SI HR HU BA ME AL XK MK GR BG RS RO GB MT CY KKTC TR SY LB IL PS JO EG LY TN DZ MA AM IQ SA', [10, 20, 35]],
+  ['osman', 'Osmanisches Reich', 'zu verschiedenen Zeiten, mit Vasallen und Schutzgebieten', [2, 9, 50, 49], 'TR KKTC CY GR BG MK XK AL ME BA RS HR HU SK RO UA SY LB IL PS JO IQ KW SA YE EG LY TN DZ MD GE AM AZ IR RU QA SD SS UG ER DJ SO ET TD NE ID', [8, 18, 28],
+    {MD: 'Fürstentum Moldau, Vasall', GE: 'Westgeorgien, Vasallen', AM: 'zeitweise, 16. und 18. Jahrhundert', AZ: 'zeitweise, 16. und 18. Jahrhundert', IR: 'Täbris, zeitweise', RU: 'Asow und Taman, Provinz Kefe', QA: '1871 bis 1915', SD: 'Sawakin, später über Ägypten', SS: 'über Ägypten, 19. Jahrhundert', UG: 'Norden, über Ägypten',
+      ER: 'Massaua, Provinz Habesch', DJ: 'Küste, Provinz Habesch', SO: 'Zeila im Norden', ET: 'Harar, über Ägypten', TD: 'Tibesti und Wadai', NE: 'Oase Kawar; Agadez laut Überlieferung', ID: 'Sultanat Aceh, Schutzgebiet'}],
+  ['hrr', 'Heiliges Römisches Reich', 'um 1250, zur Zeit der Staufer', [3, 42.5, 18, 54.5], 'DE AT CH LI LU BE NL CZ SI IT FR MC PL HR', [5, 9, 12]],
+  ['habsburg', 'Habsburgerreich', 'Österreich-Ungarn, 1914', [9.5, 42, 26.5, 51], 'AT HU CZ SK SI HR BA PL UA RO RS ME IT', [5, 9, 12]],
+  ['mongol', 'Mongolenreich', 'um 1279, mit den vier Khanaten', [28, 22, 128, 58], 'MN CN RU KZ KG UZ TJ TM AF IR IQ AZ AM GE TR UA BY MD KP KR', [4, 8, 12]],
+  ['timur', 'Timuridenreich', 'um 1405, beim Tod Timurs', [36, 24, 78, 48], 'UZ TJ TM KG KZ AF IR IQ AZ AM GE TR PK IN', [3, 6, 9]],
+  ['zar', 'Russisches Zarenreich', '1914, vor dem Ersten Weltkrieg', [20, 36, 135, 68], 'RU FI EE LV LT BY UA MD PL GE AM AZ KZ UZ TM KG TJ TR', [4, 9, 14]]
+].map(([id, name, zeit, box, l, stufen, rand = {}]) => ({id, rand, get name() { return t(name); }, get zeit() { return t(zeit); }, box, liste: l.split(' '), stufen, reich: true}));
+const STUFEN = ['Bronze', 'Silber', 'Gold'], METALLE = ['b', 's', 'g'];
 const mustVon = id => MUSTL.find(m => m.id === id);
 const tickets = a2 => TICKETS[a2] ? `<div class="tickets"><b>${t`Tickets für berühmte Orte`}</b><div class="knopfreihe">${TICKETS[a2].map(x => gygKnopf(gygSeite(x[0]), '🎟 ' + x[{de: 1, tr: 2, en: 3}[sp()]])).join('')}</div></div>` : '';
 // Nur geprüfte Direktseiten (daten/gyg.json); ohne Eintrag gibt es keinen Knopf.
@@ -103,7 +117,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=45`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=46`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -189,7 +203,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=45'), laden('daten/laender.json?v=45'), laden('daten/staedte.json?v=45'), laden('daten/gyg.json?v=45'), laden('daten/esim.json?v=45'), laden('daten/check24.json?v=45')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=46'), laden('daten/laender.json?v=46'), laden('daten/staedte.json?v=46'), laden('daten/gyg.json?v=46'), laden('daten/esim.json?v=46'), laden('daten/check24.json?v=46')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -201,6 +215,9 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   ALLE = laender.length;
   const perN3 = {};
   laender.forEach(c => { perN3[c.n3] = c; c.st = staedte[c.a2] || null; });
+  // Somaliland gehört auf dieser Karte zu Somalia: beide Flächen ohne Grenze zusammenlegen
+  { const g = welt.objects.countries.geometries, a = g.find(x => x.id === '706'), b = g.find(x => x.properties?.name === 'Somaliland');
+    if (a && b) { const m = topojson.mergeArcs(welt, [a, b]); a.type = m.type; a.arcs = m.arcs; g.splice(g.indexOf(b), 1); } }
   const feats = topojson.feature(welt, welt.objects.countries).features;
   feats.forEach(f => { f.c = perN3[f.id] || null; });
   const klein = laender.filter(c => c.fl < 3000);
@@ -213,6 +230,10 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   const treffer = c => c.st ? c.st.filter(x => orte(c).includes(x[0])).length : 0;
   const anteil = c => c.st ? treffer(c) / c.st.length : null;
   const farbe = d3.interpolateRgb('#ffad94', '#c92a0a');
+  // Ist ein Imperium offen, zeigt die Karte nur dieses: Gold = gehört dazu, Orange = dazu und besucht
+  let reich = null, reichGemalt = null;
+  const reichAn = () => reich && reiter === 'abz' && !aktuell && !suche;
+  const reichFarbe = (r, c, rest) => !r.liste.includes(c.a2) ? rest : besucht.has(c.a2) ? '#ff7a55' : r.rand[c.a2] ? '#e9dcb8' : '#d8bd84';
   const fuellung = c => {
     if (!besucht.has(c.a2)) return wunsch.has(c.a2) ? '#ffd27a' : null;
     return c.st ? farbe(Math.min(1, anteil(c) * 1.6)) : '#ff7d5c';
@@ -350,8 +371,8 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   });
   const index = new Map(feats.map((f, i) => [f.c, i]));
   const farbe3 = d3.interpolateRgb('#ff7a55', '#c81f04');   // kräftiger als auf der flachen Karte
-  const fuellung3 = c => besucht.has(c.a2) ? farbe3(Math.min(1, (anteil(c) || 0) * 1.6)) : wunsch.has(c.a2) ? '#ffc04d' : '#efe4cf';
-  const hoch = c => besucht.has(c.a2) ? .032 + .03 * Math.min(1, (anteil(c) || 0) * 1.6) : wunsch.has(c.a2) ? .016 : .006;
+  const fuellung3 = c => reichAn() ? reichFarbe(reich, c, '#b9b5a6') : besucht.has(c.a2) ? farbe3(Math.min(1, (anteil(c) || 0) * 1.6)) : wunsch.has(c.a2) ? '#ffc04d' : '#efe4cf';
+  const hoch = c => reichAn() ? (!reich.liste.includes(c.a2) ? .005 : besucht.has(c.a2) ? .04 : .022) : besucht.has(c.a2) ? .032 + .03 * Math.min(1, (anteil(c) || 0) * 1.6) : wunsch.has(c.a2) ? .016 : .006;
   function malen3() {
     if (!globus) return;
     globus.malen(i => { const c = feats[i].c; return c ? [fuellung3(c), hoch(c)] : ['#b9b5a6', .005]; }, aktuell ? index.get(aktuell) ?? -1 : -1);
@@ -472,12 +493,13 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     document.body.classList.toggle('drei', !flach);
     $('#ansicht').textContent = flach ? t`Globus` : t`Flache Karte`;
     if (globus) globus.schalten(!flach);
-    if (!flach) { malen3(); pins3(aktuell); aktuell ? zeigeLand3(aktuell, desktop() ? null : hoehePx(blatt.dataset.h)) : globus.heim(); }
+    if (!flach) { malen3(); pins3(aktuell); aktuell ? zeigeLand3(aktuell, desktop() ? null : hoehePx(blatt.dataset.h)) : reichAn() ? reichFlug() : globus.heim(); }
     else if (aktuell) hinzoomen(aktuell, desktop() ? null : hoehePx(blatt.dataset.h));
+    else if (reichAn()) reichFlug();
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=45');
+      const m = await import('./globus.js?v=46');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
@@ -503,8 +525,9 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
 
   function malen() {
-    flaechen.style('fill', f => f.c && fuellung(f.c)).classed('aktiv', f => aktuell && f.c === aktuell);
-    punkte.style('fill', c => fuellung(c));
+    const r = reichAn(), fl = c => r ? reichFarbe(reich, c, 'rgba(244,236,220,.32)') : fuellung(c);
+    flaechen.style('fill', f => f.c && fl(f.c)).classed('aktiv', f => aktuell && f.c === aktuell);
+    punkte.style('fill', c => fl(c));
     pins.selectAll('g').classed('an', x => orte(x.c).includes(x.n));
     gPins.selectAll('g').classed('an', x => orte(x.c).includes(x.n));
     gPins.selectAll('g.an').raise();
@@ -558,7 +581,9 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   let abzVorher = null;
   function abzPruefen(feiern) {
     const jetzt = new Set(fertigeAbz().map(a => a.id));
+    for (const r of REICHE) for (let i = 1; i <= stufe(r); i++) jetzt.add(r.id + i);
     const neu = feiern && abzVorher ? ABZ.filter(a => jetzt.has(a.id) && !abzVorher.has(a.id)) : [];
+    if (feiern && abzVorher) for (const r of REICHE) if (stufe(r) && !abzVorher.has(r.id + stufe(r))) neu.push({name: `${r.name} (${t(STUFEN[stufe(r) - 1])})`});
     abzVorher = jetzt;
     return neu[neu.length - 1];   // kein Fenster beim Abhaken: nur ein Hinweis im Toast, die Feier gibt es im Reiter Abzeichen
   }
@@ -582,6 +607,40 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       ${z >= a.ziel ? geschenk() : ''}<div class="abzl">${l.map(c => `<button data-zuland="${c.a2}" class="${besucht.has(c.a2) ? 'an' : ''}">${flagge(c.a2)} ${esc(c.name)}${besucht.has(c.a2) ? ' ✓' : ''}</button>`).join('')}</div>
       ${z >= a.ziel ? `<div class="knoepfe"><button class="haupt" data-abzteilen="${a.id}">${t`In der Story zeigen`}</button></div>` : ''}`);
   }
+  // ---------- Imperien ----------
+  const reichZahl = r => r.liste.filter(x => besucht.has(x)).length;
+  const stufe = r => r.stufen.filter(n => reichZahl(r) >= n).length;   // 0 bis 3
+  function reichRing(r, gross) {
+    const z = reichZahl(r), s = stufe(r), ziel = r.stufen[Math.min(s, 2)];
+    return `<i class="ring${s ? ' da' : ''}${gross ? ' gross' : ''}" style="--p:${Math.min(1, z / ziel) * 100}%"><img src="${MEDAILLEN.bild(r.id, METALLE[Math.max(0, s - 1)])}" alt="" loading="lazy"></i>`;
+  }
+  const reichListe = () => `<h3><span>${t`Auf den Spuren der Imperien`}</span></h3><div class="abz">${REICHE.map(r => `<button data-reich="${r.id}">${reichRing(r)}<b>${r.name}</b><small>${reichZahl(r)}/${r.liste.length}</small></button>`).join('')}</div>`;
+  function reichTeil(r) {
+    const z = reichZahl(r), s = stufe(r), n = r.liste.length, l = r.liste.map(landVon).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, sp()));
+    return `<button class="zurueckreich" data-reich="">← ${t`Alle Abzeichen`}</button><div class="reichkopf">${reichRing(r)}<div><h2>${r.name}</h2><p>${r.zeit}</p></div></div>
+      <div class="fortschritt"><b>${z}</b><span>${t`von ${n} heutigen Ländern`}</span><div class="balken"><div style="width:${z / n * 100}%"></div></div></div>
+      <div class="stufen">${r.stufen.map((q, i) => `<span class="${i < s ? 'an' : ''}">${i < s ? '✓ ' : ''}${t(STUFEN[i])}<small>${t`ab ${q}`}</small></span>`).join('')}</div>
+      ${s ? `<div class="knoepfe"><button class="haupt" data-reichteilen="${r.id}">${t`In der Story zeigen`}</button></div>` : ''}
+      ${Object.keys(r.rand).length ? `<h3><span>${t`Kernland und Provinzen`}</span></h3>` : ''}${l.filter(c => !r.rand[c.a2]).map(landZeile).join('')}
+      ${Object.keys(r.rand).length ? `<h3><span>${t`Vasallen und Randgebiete`}</span></h3>` : ''}${l.filter(c => r.rand[c.a2]).map(c => landZeile(c, 0, 0, t(r.rand[c.a2]))).join('')}
+      <p class="probe">${t`Alte Grenzen passen nicht genau auf heutige Länder. Oft gehörte nur ein Teil dazu, manche Gebiete nur kurz oder als Vasall. Grundlage: Wikipedia.`}</p>`;
+  }
+  function reichFlug() {
+    const [w, sued, o, n] = reich.box, h = desktop() ? null : hoehePx(blatt.dataset.h);
+    if (!flach && globus) return globus.land([[w, sued], [o, n]], h);
+    const e = [[w, sued], [w, n], [o, sued], [o, n], [(w + o) / 2, n]].map(q => proj(q)), v = sichtbar(h);
+    const x0 = d3.min(e, q => q[0]), x1 = d3.max(e, q => q[0]), y0 = d3.min(e, q => q[1]), y1 = d3.max(e, q => q[1]);
+    const s = Math.max(1, Math.min(12, .92 / Math.max((x1 - x0) / v.w, (y1 - y0) / v.h)));
+    svg.transition().duration(ruhig ? 0 : 750).call(zoom.transform, d3.zoomIdentity.translate(v.x + v.w / 2, v.y + v.h / 2).scale(s).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
+  }
+  function reichZeigen(id) {
+    reich = REICHE.find(r => r.id === id) || null;
+    if (!desktop()) hoehe('mitte');
+    zeichneBlatt(); $('#inhalt').scrollTop = 0;
+    if (reich) return reichFlug();
+    if (!flach && globus) globus.heim(); else svg.transition().duration(ruhig ? 0 : 600).call(zoom.transform, d3.zoomIdentity);
+  }
+
   // Nächstes Ziel: das Abzeichen, das am weitesten ist; daraus das Land, das auf der Wunschliste steht oder am nächsten liegt
   function naechstesZiel() {
     if (!besucht.size) return null;
@@ -593,10 +652,11 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     return c && {a, c, fehlt: a.ziel - stand(a)};
   }
   function spielteil() {
+    if (reich) return reichTeil(reich);
     const n = naechstesZiel(), da = fertigeAbz().length;
     const reihe = [...ABZ].sort((x, y) => { const p = a => { const q = stand(a) / a.ziel; return q >= 1 ? 2 : q; }; return p(y) - p(x); });
     return (n ? `<div class="ziel"><div><small>${t`Dein nächstes Ziel`}</small><b>${flagge(n.c.a2)} ${esc(n.c.name)}</b><span>${n.fehlt === 1 ? t`Dann hast du „${n.a.name}“` : t`Noch ${n.fehlt} Länder bis „${n.a.name}“`}</span></div><button data-auf="${n.c.a2}">${t`Ansehen`}</button></div>` : '') +
-      `<h3><span>${t`Abzeichen`}</span><span>${t`${da} von ${ABZ.length}`}</span></h3><div class="abz">${reihe.map(a => `<button data-abz="${a.id}">${ring(a)}<b>${a.name}</b><small>${Math.min(stand(a), a.ziel)}/${a.ziel}</small></button>`).join('')}</div>`;
+      reichListe() + `<h3><span>${t`Abzeichen`}</span><span>${t`${da} von ${ABZ.length}`}</span></h3><div class="abz">${reihe.map(a => `<button data-abz="${a.id}">${ring(a)}<b>${a.name}</b><small>${Math.min(stand(a), a.ziel)}/${a.ziel}</small></button>`).join('')}</div>`;
   }
 
   // ---------- Mit Freunden vergleichen ----------
@@ -696,9 +756,11 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   let reiter = 'land';
   $('#reiter').addEventListener('click', e => {
     const b = e.target.closest('[data-r]'); if (!b) return;
+    const ausReich = reichAn(); reich = null;   // erneut auf „Abzeichen“ tippen führt zurück zur Übersicht
     reiter = b.dataset.r; $('#inhalt').scrollTop = 0;
     if (!desktop() && reiter !== 'land' && /min|klein/.test(blatt.dataset.h)) hoehe('mitte');
     zeichneBlatt();
+    if (ausReich) { if (!flach && globus) globus.heim(); else svg.transition().duration(ruhig ? 0 : 600).call(zoom.transform, d3.zoomIdentity); }
   });
   const hoehe = h => { blatt.dataset.h = h; document.body.dataset.h = h; };
   // Kontinent-Leiste oben: Tippen springt in der Länderliste zu diesem Kontinent (Wunsch eines Nutzers, 2026-12-22)
@@ -720,10 +782,10 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   const haken = (an, attr, label) =>
     `<button class="haken${an ? ' an' : ''}" ${attr} aria-pressed="${an}" aria-label="${esc(label)}"><i>${an ? '✓' : ''}</i></button>`;
 
-  function landZeile(c) {
+  function landZeile(c, _i, _l, zusatz) {
     const p = anteil(c);
     const pc = besucht.has(c.a2) && p ? `<span class="pc">${t`${Math.round(p * 100)} %`}</span>` : '';
-    return `<div class="zeile"><button class="auf" data-auf="${c.a2}"><span class="fl">${flagge(c.a2)}</span><span class="nm">${esc(c.name)}</span>${pc}</button>` +
+    return `<div class="zeile"><button class="auf" data-auf="${c.a2}"><span class="fl">${flagge(c.a2)}</span><span class="nm">${esc(c.name)}${zusatz ? `<small>${esc(zusatz)}</small>` : ''}</span>${pc}</button>` +
       haken(besucht.has(c.a2), `data-land="${c.a2}"`, t`${c.name} besucht`) + '</div>';
   }
   function stadtZeile(c, n, mitLand) {
@@ -852,6 +914,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       inhalt.innerHTML = liste();
     }
     inhalt.scrollTop = pos;
+    const rz = reichAn() ? reich : null; if (rz !== reichGemalt) { reichGemalt = rz; malen(); }
     mustPins();
   }
 
@@ -899,6 +962,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     aktuell = null;
     $('#inhalt').scrollTop = listePos;
     zeichneBlatt(); $('#inhalt').scrollTop = listePos; malen(); zeigePins(null);
+    if (reichAn()) return reichFlug();
     svg.transition().duration(ruhig ? 0 : 600).call(zoom.transform, d3.zoomIdentity);
     if (!flach && globus) globus.heim();
   }
@@ -914,8 +978,9 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   // ---------- Story-Bild ----------
   let bildBlob = null;
   async function bild(abz) {
+    const rb = abz && abz.reich ? abz : null;
     const zeig = abz && abz.id ? [abz] : fertigeAbz().filter((a, i, l) => !l.some((b, j) => j > i && b.art === a.art)).slice(-3);   // je Reihe nur die höchste Stufe
-    const medaillen = await Promise.all(zeig.map(a => new Promise(ok => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = MEDAILLEN.bild(a.id); })));
+    const medaillen = await Promise.all(zeig.map(a => new Promise(ok => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = MEDAILLEN.bild(a.id, a.reich && METALLE[stufe(a) - 1]); })));
     try { await Promise.all(['200 100px Inter', '400 100px Inter', '500 100px Inter'].map(f => document.fonts.load(f))); } catch (e) {}
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
     const x = cv.getContext('2d');
@@ -925,29 +990,32 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     const n = besucht.size;
     x.fillStyle = 'rgba(244,239,230,.6)'; x.font = '500 28px Inter, sans-serif'; sperr('6px'); x.fillText(t`Meine Weltkarte`.toLocaleUpperCase(sp() === 'tr' ? 'tr-TR' : 'de-DE'), 80, 150); sperr('0px');
     x.fillStyle = '#f4efe6'; x.font = '400 56px Inter, sans-serif'; x.fillText(meinName ? t`${meinName} war in` : t`Ich war in`, 80, 240);
-    x.fillStyle = '#ff6a45'; x.font = '200 260px Inter, sans-serif'; sperr('-8px'); x.fillText(String(n), 62, 470); sperr('0px');
-    x.fillStyle = '#f4efe6'; x.font = '300 68px Inter, sans-serif'; x.fillText(t`von ${ALLE} Ländern`, 80, 560);
+    const zeigZahl = rb ? reichZahl(rb) : n;
+    x.fillStyle = '#ff6a45'; x.font = '200 260px Inter, sans-serif'; sperr('-8px'); x.fillText(String(zeigZahl), 62, 470); sperr('0px');
+    x.fillStyle = '#f4efe6'; x.font = '300 68px Inter, sans-serif'; x.fillText(t`von ${rb ? rb.liste.length : ALLE} Ländern`, 80, 560);
     zeig.forEach((a, i) => {   // geschaffte Abzeichen oben rechts
       const gr = zeig.length === 1, cx = gr ? 840 : 900, cy = gr ? 360 : 200 + i * 165, rr = gr ? 130 : 58;
       if (medaillen[i]) x.drawImage(medaillen[i], cx - rr, cy - rr, rr * 2, rr * 2);
       x.textAlign = 'center';
-      x.fillStyle = '#d8bd84'; x.font = `500 ${gr ? 36 : 24}px Inter, sans-serif`; x.fillText(a.name, cx, cy + rr + (gr ? 56 : 34)); x.textAlign = 'left';
+      x.fillStyle = '#d8bd84'; x.font = `500 ${gr ? 36 : 24}px Inter, sans-serif`; x.fillText(a.name, cx, cy + rr + (gr ? 56 : 34)); if (rb) { x.fillStyle = 'rgba(244,239,230,.6)'; x.font = '400 28px Inter, sans-serif'; x.fillText(t(STUFEN[stufe(rb) - 1]), cx, cy + rr + 100); } x.textAlign = 'left';
     });
-    const p2 = d3.geoNaturalEarth1().fitExtent([[40, 620], [1040, 1180]], {type: 'Sphere'});
+    const p2 = d3.geoNaturalEarth1();
+    if (rb) { const [w, u, o, h] = rb.box; p2.rotate([-(w + o) / 2, 0]).fitExtent([[60, 680], [1020, 1580]], {type: 'MultiPoint', coordinates: [[w, u], [w, h], [o, u], [o, h], [(w + o) / 2, h], [(w + o) / 2, u]]}).clipExtent([[0, 640], [1080, 1640]]); }
+    else p2.fitExtent([[40, 620], [1040, 1180]], {type: 'Sphere'});
     const pf = d3.geoPath(p2, x);
     x.beginPath(); pf({type: 'Sphere'}); x.fillStyle = '#13292e'; x.fill();
     x.lineWidth = 0.7; x.strokeStyle = '#0c1a1e';
     for (const f of feats) {
       x.beginPath(); pf(f);
-      x.fillStyle = (f.c && fuellung(f.c)) || 'rgba(244,239,230,' + (f.c ? .9 : .32) + ')';
+      x.fillStyle = rb ? (f.c ? reichFarbe(rb, f.c, 'rgba(244,239,230,.28)') : 'rgba(244,239,230,.18)') : (f.c && fuellung(f.c)) || 'rgba(244,239,230,' + (f.c ? .9 : .32) + ')';
       x.fill(); x.stroke();
     }
-    for (const c of klein) if (besucht.has(c.a2)) {
+    for (const c of klein) if (besucht.has(c.a2) && (!rb || rb.liste.includes(c.a2))) {
       const [a, b] = p2([c.lng, c.lat]); x.beginPath(); x.arc(a, b, 6, 0, 7); x.fillStyle = '#ff7d5c'; x.fill();
     }
     let y = 1290;
     x.font = '400 36px Inter, sans-serif';
-    for (const kk of KO) {
+    if (!rb) for (const kk of KO) {
       const z = laender.filter(c => c.k === kk && besucht.has(c.a2)).length;
       x.fillStyle = '#f4efe6'; x.textAlign = 'left'; x.fillText(t(KN[kk]), 80, y + 13);
       x.fillStyle = 'rgba(244,239,230,.14)'; rund(x, 450, y - 3, 420, 6);
@@ -958,7 +1026,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     x.textAlign = 'left';
     x.fillStyle = 'rgba(244,239,230,.2)'; x.fillRect(80, 1720, 920, 1);
     x.fillStyle = '#f4efe6'; x.font = '300 58px Inter, sans-serif';
-    x.fillText(t`${Math.round(n / ALLE * 100)} % der Welt. Und du?`, 80, 1808);
+    x.fillText(rb ? t`Und du?` : t`${Math.round(n / ALLE * 100)} % der Welt. Und du?`, 80, 1808);
     x.fillStyle = '#d8bd84'; x.font = '500 34px Inter, sans-serif'; x.fillText(heim().slice(8), 80, 1878);
     x.textAlign = 'right'; x.fillStyle = 'rgba(244,239,230,.6)'; x.font = '400 32px Inter, sans-serif'; x.fillText('@atillabarbarossa', 1000, 1878); x.textAlign = 'left';
     $('#bildimg').src = cv.toDataURL('image/png');
@@ -1094,6 +1162,9 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     if (e.target.closest('[data-sichern]')) return dialogSichern();
     if (e.target.closest('[data-name]')) return dialogName();
     if (e.target.closest('[data-challenge]')) return dialogChallenge();
+    const re = e.target.closest('[data-reich]'), rt = e.target.closest('[data-reichteilen]');
+    if (re) return reichZeigen(re.dataset.reich);
+    if (rt) return bild(REICHE.find(r => r.id === rt.dataset.reichteilen));
     const ab = e.target.closest('[data-abz]'), fr = e.target.closest('[data-freund]'), gr = e.target.closest('[data-gruppe]');
     if (ab) return abzDialog(ABZ.find(a => a.id === ab.dataset.abz));
     if (fr) return freundDialog(freunde.find(f => f.id === fr.dataset.freund));
