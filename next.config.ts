@@ -74,6 +74,9 @@ const nextConfig: NextConfig = {
         // <base> in its page makes the relative files resolve.
         { source: "/weltkarte", destination: "/weltkarte/index.html" },
         { source: "/weltkarte/:lang(en|tr)", destination: "/weltkarte/:lang/index.html" },
+        // The Marburg game sample (public/spiel/marburg, built from its own
+        // project with werkzeug/seite_bauen.py). Same <base> pattern as the map.
+        { source: "/spiel/marburg", destination: "/spiel/marburg/index.html" },
         {
           source: "/social-media",
           has: [{ type: "query", key: "lang", value: "(?<lang>en|tr)" }],

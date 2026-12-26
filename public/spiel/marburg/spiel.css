@@ -1,0 +1,83 @@
+@font-face{font-family:Caveat;src:url(schrift/Caveat-Bold.ttf);font-weight:400 700;font-display:swap}
+:root{--papier:#fcf4e2;--tinte:#2b2a33;--blau:#2f4f94;--rot:#a8432f;--grau:#655f55;--hand:Caveat,"Bradley Hand",cursive;--text:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#e9dfc8}
+body{font:18px/1.4 var(--text);color:var(--tinte);-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
+main{height:100dvh;display:flex;flex-direction:column}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+#buehne{position:relative;flex:1;min-height:0;overflow:hidden}
+#bild{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#auftrag{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));max-width:calc(100% - 130px);font:700 25px/1.05 var(--hand);color:var(--blau);pointer-events:none;background:var(--papier);padding:9px 14px 8px;transform:rotate(-1deg);box-shadow:0 2px 6px rgba(40,25,10,.3)}#auftrag:empty{display:none}
+#ton{position:absolute;right:8px;top:calc(6px + env(safe-area-inset-top));min-height:44px;padding:0 14px;border:0;border-radius:22px;background:rgba(252,244,226,.9);font-size:15px}
+#ziele button{position:absolute;left:8px;bottom:8px;opacity:0;pointer-events:none;min-height:44px;padding:0 14px;background:var(--papier);border:2px solid var(--tinte)}
+#ziele button:focus-visible{opacity:1}
+#leiste{height:calc(142px + env(safe-area-inset-bottom));background:var(--papier);border-top:3px solid var(--tinte);padding:0 max(14px,calc(50vw - 330px)) env(safe-area-inset-bottom);flex:none}
+.rede{display:flex;flex-direction:column;justify-content:center;width:100%;height:100%;border:0;background:none;text-align:left;position:relative;padding:4px 26px 4px 0}
+.rede b{font:700 23px/1 var(--hand);color:var(--rot)}
+.rede b.Jonas{color:#8a5a00}.rede b.Ida{color:var(--blau)}
+.rede span{font-size:18px;line-height:1.32;margin-top:4px}
+.rede i{position:absolute;right:2px;bottom:10px;font-style:normal;animation:wippe 1s infinite}
+@keyframes wippe{50%{transform:translateY(4px)}}
+.tasche{display:flex;align-items:center;gap:12px;height:100%}
+.tasche p{flex:1;font-size:17px;line-height:1.3}
+.fach{width:78px;height:78px;flex:none;border:2px solid var(--tinte);border-radius:8px 11px 7px 12px;background:#f3e6c6;padding:8px;display:grid;place-items:center}
+.fach img{max-width:100%;max-height:58px}
+.fach[aria-pressed=true]{background:#fff;border-color:var(--rot);box-shadow:0 0 0 3px var(--rot);transform:translateY(-4px)}
+.fach.neu{animation:neu .5s}
+@keyframes neu{from{transform:translateY(-60px) scale(1.5);opacity:0}}
+#start,.fenster{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(50,36,24,.5);z-index:10;overflow:auto;transition:opacity .5s}
+#start.weg{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.tafel{background:var(--papier);width:100%;max-width:430px;padding:26px 24px 20px;box-shadow:0 6px 24px rgba(40,25,10,.45);transform:rotate(-.6deg);border-radius:3px}
+.tafel h1,.tafel h2{font:700 44px/1 var(--hand);margin:4px 0 12px}
+.tafel h2{font-size:34px}
+.tafel p+p{margin-top:10px}
+.klein{font-size:15px;color:var(--grau)}.klein a{color:var(--blau);display:inline-block;padding:10px 12px 10px 0}
+.hand{font:27px/1.2 var(--hand);color:var(--blau)}
+.ort{border-left:3px solid var(--rot);padding-left:12px;font-size:17px;margin-top:16px!important}
+[hidden]{display:none!important}   /* sonst hebt display:block bei .knopf das hidden auf */
+.knopf{display:block;width:100%;min-height:54px;margin:18px 0 10px;border:2px solid var(--tinte);border-radius:5px 9px 6px 10px;background:var(--tinte);color:#fdf6e6;font-size:19px}
+.knopf.hell{background:none;color:var(--tinte);margin-top:0}
+.knopf:disabled{opacity:.55}
+.nah{position:relative;overflow:hidden;width:min(100%,calc(62dvh));max-width:430px;aspect-ratio:952/930;border:9px solid #fff;box-shadow:0 6px 24px rgba(40,25,10,.5);animation:ran .5s ease-out}
+@keyframes ran{from{transform:scale(.3);opacity:0}}
+.nah div{position:absolute;left:0;width:100%;top:-21.8%;aspect-ratio:952/1270}
+.nah img,.nah svg{position:absolute;display:block}
+.nah .hahn{left:36.765%;top:26.378%;width:20.483%;height:10.945%;opacity:0}
+.nah.schlag .hahn{opacity:1;animation:fluegel 2.8s steps(1) both}
+@keyframes fluegel{0%,20%,40%,60%,80%{opacity:1}10%,30%,50%,70%{opacity:0}100%{opacity:1}}
+.nah .gross,.nah .kurz{transition:transform 1.5s cubic-bezier(.4,0,.5,1)}
+@media (max-height:600px){#leiste{height:calc(122px + env(safe-area-inset-bottom))}.rede span{font-size:17px;line-height:1.25}.fach{width:68px;height:68px}.fach img{max-height:50px}.tafel{padding:18px 20px 12px}.tafel h1{font-size:38px}#start,.fenster{padding:8px}.tafel p+p{margin-top:7px}}
+@media (prefers-reduced-motion:reduce){.rede i,.fach.neu,.nah{animation:none}}
+#buehne{transition:opacity .5s}.dunkel #buehne,.dunkel .fenster{opacity:0}body.dunkel{background:#2b2a33}
+.rede b.Nachbarin{color:#8a5a00}.rede b.Stimme{color:var(--grau)}
+.tafel img{display:block;width:100%;height:auto}
+.tafel.bild{display:flex;gap:18px;max-width:620px;align-items:center}.tafel.bild>img{width:42%;flex:none}.tafel.bild>div{flex:1;min-width:0}
+.zahlen{display:flex;gap:8px;margin-top:14px}.zahlen button{flex:1;min-height:52px;border:2px solid var(--tinte);border-radius:7px 10px 6px 9px;background:#f3e6c6;font:700 28px/1 var(--hand)}
+.falsch{opacity:.45;text-decoration:line-through}
+.rueck{min-height:2.8em;color:var(--rot);font-size:17px}
+.tafel .knopf.hell{margin:8px 0 0}
+.still{display:block;width:100%;min-height:44px;border:0;background:none;color:var(--blau);text-decoration:underline;font-size:16px}
+.tafel .fund{width:46%;max-width:170px;margin:0 auto 10px}
+.blatt>img{margin-bottom:14px}.blatt .hand{font-size:25px}
+@media (max-width:560px){.tafel.bild{display:block;padding:18px 20px 14px}.tafel.bild>img{width:min(48%,22dvh);margin:0 auto 12px}.tafel.bild .knopf{min-height:48px}}
+.nah>div{transform-origin:47% 31.5%;transition:transform 1s ease-out}.nah.schlag>div{transform:translateY(12%) scale(2.1)}
+@media (prefers-reduced-motion:reduce){.nah>div{transition:none}}
+/* Tourenkarte, Abschluss-Code, Anmeldung */
+.karte{display:block;width:100%;max-height:58dvh;margin:6px auto 4px;background:#f8eed6;border:2px solid var(--tinte);border-radius:4px 7px 5px 8px}
+.karte .weg{fill:none;stroke:var(--grau);stroke-width:5;stroke-dasharray:3 12;stroke-linecap:round}.karte .weg.gespielt{stroke:var(--rot);stroke-dasharray:none;stroke-width:6}
+.karte .berg{fill:#e6d8b6;stroke:#b9a77f;stroke-width:2;stroke-dasharray:6 6}
+.karte circle{stroke:var(--tinte);stroke-width:3}.karte .ja circle{fill:var(--rot)}.karte .bald circle{fill:var(--papier);stroke-dasharray:5 4}
+.karte text{font-family:var(--hand);font-weight:700}.karte .nr{font-size:26px;text-anchor:middle}.karte .ja .nr{fill:#fff}.karte .name{font-size:27px;fill:var(--tinte)}.karte .bald .name{fill:var(--grau)}
+.karte .gegend{font-size:24px;fill:#9a8d74;font-style:italic;text-anchor:middle}.karte .nord path{fill:var(--tinte)}.karte .nord text{font-size:24px;text-anchor:middle}
+.zeichen{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--tinte);vertical-align:-1px;margin-left:4px}.zeichen.ja{background:var(--rot)}.zeichen.bald{background:var(--papier);border-style:dashed}
+.code{margin-top:16px;padding:12px 14px;border:2px dashed var(--tinte);text-align:center}.code b{display:block;font:700 34px/1.1 var(--hand);letter-spacing:2px;color:var(--blau);user-select:text;-webkit-user-select:text}
+.anmelden{margin-top:16px}.anmelden p{font-size:17px}
+.anmelden input[type=email]{display:block;width:100%;min-height:48px;margin:10px 0 8px;padding:0 12px;border:2px solid var(--tinte);border-radius:5px;font:inherit;background:#fff;user-select:text;-webkit-user-select:text}
+.anmelden label{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--grau)}.anmelden label input{width:24px;height:24px;flex:none;margin-top:1px}.anmelden label a{color:var(--blau)}
+.anmelden .knopf{margin-top:12px}.anmelden .rueck{min-height:0;margin-top:6px}
+.blatt>.knopf.hell{margin-top:12px}
+.fenster{display:flex;flex-direction:column;align-items:center}.fenster>*{margin:auto 0;flex:none}   /* lange Tafeln scrollen, oben wird nichts abgeschnitten */
+.code b{font:700 30px/1.2 var(--text);letter-spacing:3px}
+.karte+.klein a{display:inline;padding:0}
