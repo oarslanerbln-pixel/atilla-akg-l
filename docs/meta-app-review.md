@@ -24,7 +24,7 @@ Yalnızca bu üç izin istenir. Kullanılmayan bir izin istenirse Meta başvurun
 |---|---|---|
 | `instagram_business_basic` | Hesabın kimliği ve kullanıcı adı (`me?fields=username`, günlük durum kontrolü); hesabın kendi filmleri (`me/media`, üç günde bir, sitedeki *Latest films*); yorum gelen paylaşımın linki ve açıklaması (`{media-id}?fields=permalink,caption`; LOUNGE'un doğru reel'in altında olup olmadığı buradan anlaşılır); token yenileme; hesabın webhook aboneliği (`me/subscribed_apps`). Diğer iki iznin webhook alanları da bu izni ister. | `concierge/status.ts`, `reels/sync.ts`, `concierge/meta.ts`, `concierge/offers.ts`, `concierge/tokens.ts` |
 | `instagram_business_manage_comments` | `comments` webhook'u; anahtar kelimeli yorumun altına tek kısa açık cevap (`POST /{comment-id}/replies`). | `concierge/inbound.ts` (`handleInstagramComment`), `concierge/meta.ts` |
-| `instagram_business_manage_messages` | `messages` ve `messaging_postbacks` webhook'ları; yoruma tek özel cevap (`POST /me/messages`, `recipient.comment_id`); butona dokunulunca, DM'de ya da story cevabında link (`recipient.id`). | `concierge/inbound.ts`, `concierge/offers.ts`, `concierge/meta.ts` |
+| `instagram_business_manage_messages` | `messages` ve `messaging_postbacks` webhook'ları; yoruma tek özel cevap (`POST /me/messages`, `recipient.comment_id`); butona dokunulunca, DM'de ya da story cevabında link (`recipient.id`); günlük durum kontrolü tek bir sohbet kimliği ister (`me/conversations?limit=1&fields=id`), mesaj içeriği okumaz. | `concierge/inbound.ts`, `concierge/offers.ts`, `concierge/meta.ts`, `concierge/status.ts` |
 
 İstenmeyecekler: `instagram_business_content_publishing` (uygulama paylaşım yapmıyor), `instagram_business_manage_insights` (istatistik okunmuyor), *Human Agent* (partner modunda kullanılmıyor). `message_echoes` alanına abone olunmuyor (`INSTAGRAM_WEBHOOK_FIELDS`, `meta.ts`); kod onu yalnızca yapay zekâ açıkken işler.
 
@@ -121,7 +121,8 @@ never starts conversations, sends no broadcasts or follow-ups, and does not answ
 message: those stay in Atilla's inbox for him to answer personally, and the app does not store
 them. For a link request we store the person's Instagram ID and the request, encrypted, to
 attribute partner commissions; they are deleted 24 months after the last message, as described
-in our privacy policy.
+in our privacy policy. Once a day a health check asks for one conversation ID (no message
+content) to confirm that message access still works; nothing from it is stored.
 ```
 
 ### İnceleyen için talimat (App verification)
