@@ -32,7 +32,7 @@ export function GET() {
   const lines = [
     "# Atilla Barbarossa",
     "",
-    "> Travel filmmaker, creative director and travel content creator from Berlin, working between Berlin and Istanbul. Cinematic films for hotels and resorts, destinations and tourism boards, and travel and premium brands, published to an audience mainly in the German-speaking DACH region. Legal name: Atilla Akgül.",
+    "> Travel filmmaker, creative director and travel content creator based in Berlin, filming worldwide. Cinematic films for hotels and resorts, destinations and tourism boards, and travel and premium brands, published to an audience mainly in the German-speaking DACH region. Legal name: Atilla Akgül.",
     "",
     "## Pages",
     ...LANGUAGES.map(
@@ -61,7 +61,7 @@ export function GET() {
     `- TikTok: ${number.format(audience.followers.tiktok)} followers (${socialProfiles.tiktok})`,
     `- YouTube: ${number.format(audience.followers.youtube)} subscribers (${socialProfiles.youtube})`,
     `- ${audience.dach}% from the DACH region (Germany, Austria, Switzerland), ${audience.age25to54}% aged 25–54, ${audience.female}% women`,
-    `- ${number.format(audience.accountsReached)} accounts reached; average reach per reel ${number.format(audience.average.reels)}+, per story ${number.format(audience.average.story)}+, per post ${number.format(audience.average.post)}+`,
+    `- ${number.format(audience.accountsReached)} accounts reached on Instagram in 90 days (as of December 2026), ${number.format(audience.views)}+ views, ${number.format(audience.interactions)}+ interactions; average reach per reel ${number.format(audience.average.reels)}+`,
     "",
     "## Tourism boards and institutions worked with",
     ...partners.map(

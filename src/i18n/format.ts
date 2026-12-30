@@ -9,7 +9,7 @@ export function fill(text: string, values: Record<string, string | number>): str
 
 /**
  * The portfolio states each case result as one phrase ("559.316 erreichte
- * Konten", "94.2% Engagement Rate", "%94,2 Etkileşim Oranı"). Where the figure
+ * Konten", "400,722 Views", "400.722 Görüntülenme"). Where the figure
  * is set large and the words under it, the phrase is split at the end of the
  * figure; anything else is shown whole.
  */

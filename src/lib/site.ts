@@ -55,14 +55,17 @@ export const socialProfiles = {
  * changes on Instagram changes in one line, everywhere at the same time.
  */
 export const audience = {
-  followers: { instagram: 306_000, tiktok: 287_000, youtube: 20_000 },
+  followers: { instagram: 303_000, tiktok: 286_000, youtube: 20_000 },
   /** Share of the audience, in percent. */
   dach: 86,
   age25to54: 83,
   female: 55,
-  accountsReached: 1_400_000,
-  /** Average accounts reached per format. */
-  average: { reels: 60_000, story: 15_000, post: 20_000 },
+  /** Instagram Insights, the 90 days up to 30 December 2026 (1,376,008 / 3,848,452 / 136,768). */
+  accountsReached: 1_376_000,
+  views: 3_800_000,
+  interactions: 136_000,
+  /** Average accounts reached per reel: mean of 38 reels, Insights, 27 December 2026. */
+  average: { reels: 55_000 },
 } as const;
 
 export const totalFollowers = Object.values(audience.followers).reduce((sum, n) => sum + n, 0);

@@ -50,8 +50,8 @@ const rawProjects: ProjectItem[] = [
     descKey: "project_3_desc",
     metricKey: "project_3_metric",
     typeKey: "project_3_type",
-    poster: "/posters/caravanserai-documentary.webp",
-    videoSrc: "/caravanserai-documentary.mp4",
+    poster: "/posters/mirage-park.webp",
+    videoSrc: "/mirage-park.mp4",
   },
 ];
 
