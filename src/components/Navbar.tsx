@@ -173,7 +173,7 @@ export default function Navbar() {
             </div>
 
             <div className={styles.liveClock}>
-              <span>BERLIN / ISTANBUL</span>
+              <span>BERLIN</span>
               <LiveClock className={styles.timeDigits} />
             </div>
             <div className={styles.statusBadge}>
@@ -287,7 +287,7 @@ export default function Navbar() {
                 <span className={styles.pulseDot}></span>
                 <span>{t('nav_status')}</span>
                 <span className={styles.mobileTime}>
-                  <LiveClock /> · BERLIN / ISTANBUL
+                  <LiveClock /> · BERLIN
                 </span>
               </div>
             </m.div>

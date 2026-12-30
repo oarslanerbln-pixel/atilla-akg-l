@@ -41,8 +41,8 @@ export default function Stats() {
       label: "stats_reach_title",
       figures: [
         { value: <AnimatedCounter to={audience.average.reels / 1000} suffix="K+" />, label: t("stats_reach_reels") },
-        { value: <AnimatedCounter to={audience.average.story / 1000} suffix="K+" />, label: t("stats_reach_story") },
-        { value: <AnimatedCounter to={audience.average.post / 1000} suffix="K+" />, label: t("stats_reach_post") },
+        { value: <AnimatedCounter to={audience.views / 1_000_000} decimals={1} suffix={t("stats_million_suffix")} />, label: t("stats_reach_views") },
+        { value: <AnimatedCounter to={audience.interactions / 1000} suffix="K+" />, label: t("stats_reach_interactions") },
       ],
     },
     {

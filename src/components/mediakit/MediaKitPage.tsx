@@ -148,7 +148,7 @@ export default function MediaKitPage() {
     brands: brands.filter((brand) => brand.segment === "brands"),
   };
 
-  const stillCaption = fill(t("mk_still"), { title: t("project_3_title") });
+  const stillCaption = fill(t("mk_still"), { title: t("mk_still_title") });
   const mailHref = `mailto:${contact.email}?subject=${encodeURIComponent(t("mk_mail_subject"))}`;
   const whatsappHref = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(t("mk_wa_message"))}`;
 
@@ -247,10 +247,10 @@ export default function MediaKitPage() {
         <section className={styles.band}>
           <m.div className={styles.wide} {...reveal()}>
             <Film
-              src="/caravanserai-documentary.mp4"
-              poster="/posters/caravanserai-documentary.webp"
+              src="/mirage-park.mp4"
+              poster="/posters/mirage-park.webp"
               title={t("project_3_title")}
-              meta={`${t("project_3_type")} · ${t("project_3_metric")}`}
+              meta={t("project_3_type")}
             />
           </m.div>
         </section>
@@ -268,7 +268,7 @@ export default function MediaKitPage() {
               {(
                 [
                   { n: 1, text: "mk_case_hotel" },
-                  { n: 3, text: "mk_case_heritage" },
+                  { n: 3, text: "mk_case_resort" },
                 ] as const
               ).map(({ n, text }, i) => {
                 const metric = splitMetric(t(`project_${n}_metric`));
