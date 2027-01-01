@@ -117,7 +117,7 @@ const rabatt = (titel, hinweis, code, link, knopf, kurz = '') => `<div class="rz
 const esimLink = a2 => ESIM[a2] ? `${PARTNER.esim}${sp()}/esim/` + ESIM[a2] + '?utm_source=weltkarte' : '';
 // Orts- und Ländernamen: gespeichert wird immer der deutsche Name, angezeigt der in der gewählten Sprache
 let NAMEN = {l: {}, s: {}};
-const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=47`); };
+const ladeNamen = async () => { NAMEN = sp() === 'de' ? {l: {}, s: {}} : await laden(`daten/namen-${sp()}.json?v=48`); };
 const on = (c, n) => (NAMEN.s[c.a2] || {})[n] || n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -138,8 +138,42 @@ const sichern = () => {
   const neu = JSON.stringify([st.l, st.s, st.w, st.n || '', st.m]);
   if (neu !== letzter) { if (letzter !== null) st.t = Date.now(); letzter = neu; wolkeSpeichern(); }
   try { localStorage.setItem(SPEICHER, JSON.stringify(st)); } catch (e) {}
+  mitnehmen();
 };
 let letzter = null;
+
+// ---------- iPhone: Karte in der Adresse mitnehmen ----------
+// Die App auf dem Home-Bildschirm hat einen eigenen, leeren Speicher. Sie startet aber mit der Adresse, von der aus sie
+// hinzugefügt wurde. Darum steht die Karte auf dem iPhone hinter #d=. Dieser Teil der Adresse geht nie an einen Server.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && !/Android/.test(navigator.userAgent));
+const ALSAPP = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const paketLesen = h => {
+  try {
+    const b = (h.match(/^#d=([A-Za-z0-9_-]+)$/) || [])[1]; if (!b) return null;
+    const [l, s, w, m, n] = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+    const ok = x => Array.isArray(x) ? x.filter(y => typeof y === 'string' && y.length < 80 && !/[<>"&]/.test(y)) : [], land = x => /^[A-Z]{2,4}$/.test(x);
+    const d = {l: ok(l).filter(land), s: {}, w: ok(w).filter(land), m: ok(m), n: typeof n === 'string' ? n.slice(0, 24) : ''};
+    for (const [k, v] of Object.entries(s || {})) if (land(k)) d.s[k] = ok(v);
+    return d.l.length || d.w.length || d.m.length ? d : null;
+  } catch (e) { return null; }
+};
+const paket = paketLesen(location.hash);
+let paketOffen = !!(IOS && !ALSAPP && paket && !st.l.length && !st.w.length);   // bis zur Antwort auf „übernehmen?“ bleibt die Adresse stehen
+function mitnehmen() {
+  if (!IOS || ALSAPP || (location.hash && !location.hash.startsWith('#d='))) return;
+  try {
+    const leer = !st.l.length && !st.w.length && !st.m.length;
+    if (paketOffen && leer) return;
+    const packen = s => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([st.l, s, st.w, st.m, st.n || ''])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    let p = leer ? '' : packen(st.s); if (p.length > 12000) p = packen({});
+    if (location.hash !== (p && '#d=' + p)) history.replaceState(null, '', location.pathname + location.search + (p && '#d=' + p));
+  } catch (e) {}
+}
+function paketNehmen(d) {
+  st.l = vereint(st.l, d.l); st.w = vereint(st.w, d.w); st.m = vereint(st.m, d.m);
+  for (const [k, v] of Object.entries(d.s)) st.s[k] = vereint(st.s[k], v);
+  if (!st.n) st.n = d.n;
+}
 
 // ---------- Freiwillige Sicherung online ----------
 // Erst wenn jemand „Karte sichern“ antippt. Der geheime Code steckt im Sicherungslink (#k=…);
@@ -179,16 +213,17 @@ const vereint = (a, b) => [...new Set([...(a || []), ...(b || [])])];
 // Beim Start und beim Zurückkommen: die neuere Fassung gilt. Beim ersten Öffnen eines Sicherungslinks wird zusammengeführt.
 async function wolkeLaden(fertig, zuerst) {
   if (nurVorschau) return status();
-  if (zuerst && linkCode && linkCode !== code) {
+  const neuCode = zuerst === true ? linkCode : zuerst;   // aus der Adresse oder in der App eingefügt
+  if (neuCode && neuCode !== code) {
     try {
-      const d = await ruf('holen', {code: linkCode});
+      const d = await ruf('holen', {code: neuCode});
       if (!d) { status(); return 'weg'; }
-      merkeCode(linkCode);
+      merkeCode(neuCode);
       st.l = vereint(st.l, d.l); st.w = vereint(st.w, d.w); st.m = vereint(st.m, d.m);
       for (const [k, v] of Object.entries(d.s || {})) st.s[k] = vereint(st.s[k], v);
       if (!st.n && typeof d.n === 'string') st.n = d.n;
       fertig(); status(); return 'neu';
-    } catch (e) { status(t`Sicherung gerade nicht erreichbar`); return; }
+    } catch (e) { status(t`Sicherung gerade nicht erreichbar`); return 'fehler'; }
   }
   status();
   if (!code || wolkeTimer) return;
@@ -203,7 +238,7 @@ async function wolkeLaden(fertig, zuerst) {
 const laden = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 // Alter Schreibfehler in den Ortsdaten
 if (st.s.TR) st.s.TR = st.s.TR.map(n => n === 'Tralleis' ? 'Aydın' : n);
-Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=47'), laden('daten/laender.json?v=47'), laden('daten/staedte.json?v=47'), laden('daten/gyg.json?v=47'), laden('daten/esim.json?v=47'), laden('daten/check24.json?v=47')])
+Promise.all([ladeNamen().then(() => null), laden('daten/welt.json?v=48'), laden('daten/laender.json?v=48'), laden('daten/staedte.json?v=48'), laden('daten/gyg.json?v=48'), laden('daten/esim.json?v=48'), laden('daten/check24.json?v=48')])
   .then(a => start(a.slice(1)))
   .catch(err => { $('#laden').textContent = t`Die Karte konnte nicht geladen werden.`; console.error(err); });
 
@@ -499,7 +534,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   async function globusLaden() {
     try {
-      const m = await import('./globus.js?v=47');
+      const m = await import('./globus.js?v=48');
       gMini.selectAll('circle').data(klein).join('circle').attr('class', 'mini');
       globus = m.bauen({canvas: $('#globus'), feats, ruhig, sichtbar: h => sichtbar(h ?? (desktop() || aktuell ? null : Math.min(innerHeight - 104, Math.max(innerHeight * .5, blattOben())))), tippen, zeigen, nachBild: () => globus && nachBild()});
       window.weltkarteGlobus = globus;
@@ -1036,11 +1071,10 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   function rund(x, a, b, w, h) { x.beginPath(); x.roundRect(a, b, w, h, h / 2); x.fill(); }
 
   // ---------- Sichern und App-Symbol ----------
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && !/Android/.test(navigator.userAgent));
-  const alsApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const ios = IOS, alsApp = ALSAPP;
   let einladung = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); einladung = e; });
-  if (ios) document.querySelector('link[rel=manifest]')?.remove();   // iPhone übernimmt sonst die Startadresse ohne Sicherungscode
+  if (ios) document.querySelectorAll('link[rel=manifest], link[rel=canonical]').forEach(e => e.remove());   // iPhone übernimmt sonst die Startadresse ohne Sicherungscode
   function dialog(html) { $('#dialoginhalt').innerHTML = html; $('#dialog').hidden = false; }
   const DS = () => `<a href="/datenschutz${sp() === 'de' ? '' : '/' + sp()}#weltkarte" target="_blank" rel="noopener">${t`Datenschutz`}</a>`;
   function dialogSichern() {
@@ -1050,10 +1084,12 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       <a class="wa" href="https://wa.me/?text=${encodeURIComponent(t`Meine Weltkarte, nur für mich:` + ' ' + sicherLink())}" target="_blank" rel="noopener">${t`Mir per WhatsApp schicken`}</a><p class="klein">${t`Wähl in WhatsApp den Chat mit dir selbst.`}</p>
       <div class="knoepfe"><button data-d="senden">${t`Anders senden`}</button><button data-d="kopieren">${t`Kopieren`}</button></div>
       ${eForm(true)}
+      <button class="leise" data-d="einfuegen">${t`Andere Karte dazuholen: Link einfügen`}</button>
       <button class="leise" data-d="loeschen">${t`Online-Sicherung löschen`}</button>`
     : `<h2>${t`Karte sichern`}</h2><p>${t`Im Moment liegt deine Karte nur in diesem Browser. Mit einer Sicherung geht sie nicht verloren, und du öffnest sie auch auf anderen Geräten.`}</p>
       ${eForm(false)}
       <p class="klein oder">${t`Oder ohne E-Mail, nur mit geheimem Link:`}</p><div class="knoepfe"><button data-d="anlegen">${t`Nur Link holen`}</button></div>
+      <button class="leise" data-d="einfuegen">${t`Schon eine Karte? Link einfügen`}</button>
       <button class="leise" data-d="login">${t`Schon eine Karte? Link per E-Mail holen`}</button>
       <p class="klein">${t`Online gespeichert werden nur deine markierten Länder und Orte, deine Wunschliste und dein Name, falls du einen eingibst.`} ${DS()}</p>`);
   }
@@ -1076,7 +1112,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
       if (a.status === 400) throw new Error('adresse');
       if (!a.ok) throw new Error(a.status);
       const j = await a.json().catch(() => ({}));
-      if (anmelden) postfach(t`Wenn es zu dieser E-Mail eine Karte gibt, ist der Link jetzt unterwegs.`);
+      if (anmelden) alsApp && ios ? dialog(`<h2>${t`Schau in dein Postfach`}</h2><p>${t`Kopiere den Link aus deiner Mail: Knopf lange drücken, dann „Link kopieren“. Füge ihn hier ein, dann ist deine Karte da.`}</p>${kForm()}`) : postfach(t`Wenn es zu dieser E-Mail eine Karte gibt, ist der Link jetzt unterwegs.`);
       else { schreib('weltkarte.mail', 1); postfach(j.ergebnis === 'vorhanden' ? t`Zu dieser E-Mail gibt es schon eine Karte. Öffne den Link aus der Mail hier auf diesem Gerät, dann kommen beide Karten zusammen.` : t`Wir haben dir deinen Link geschickt. Damit öffnest du deine Karte auf jedem Gerät.`, news); }
     } catch (x) {
       k.disabled = false; k.textContent = alt;
@@ -1085,6 +1121,21 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
   }
   const dialogLogin = () => dialog(`<h2>${t`Link per E-Mail holen`}</h2><p>${t`Gib die E-Mail ein, mit der du deine Karte gesichert hast. Wir schicken dir den Link noch einmal.`}</p>
       <form id="lform">${eFeld()}<div class="knoepfe"><button class="haupt" type="submit">${t`Link schicken`}</button></div><p class="klein" id="efehler" role="alert"></p></form>`);
+  // iPhone: Die App auf dem Home-Bildschirm hat einen eigenen Speicher, Links aus Mails öffnen aber Safari.
+  const kForm = () => `<form id="kform"><input name="link" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t`Link hier einfügen`}" aria-label="${t`Link hier einfügen`}">
+      <div class="knoepfe"><button class="haupt" type="submit">${t`Karte holen`}</button></div><p class="klein" id="kfehler" role="alert"></p></form>`;
+  const dialogEinfuegen = start => dialog(`<h2>${start ? t`Hast du schon eine Karte?` : t`Link einfügen`}</h2><p>${t`Kopiere den Link aus deiner Mail: Knopf lange drücken, dann „Link kopieren“. Füge ihn hier ein, dann ist deine Karte da.`}</p>
+      ${kForm()}<button class="leise" data-d="login">${t`Link noch einmal per E-Mail holen`}</button>${start ? `<button class="leise" data-d="zu">${t`Nein, neu anfangen`}</button>` : ''}`);
+  async function karteHolen(f) {
+    const roh = f.querySelector('[name=link]').value.trim(), c = (roh.match(/#k=([A-Za-z0-9_-]{22})(?![A-Za-z0-9_-])/) || roh.match(/^([A-Za-z0-9_-]{22})$/) || [])[1], fe = f.querySelector('#kfehler'), k = f.querySelector('[type=submit]');
+    if (!c) { fe.textContent = t`Das ist nicht der Link zu deiner Karte. Er steht in der Mail hinter dem Knopf.`; return; }
+    if (c === code) { $('#dialog').hidden = true; toast(t`Deine gesicherte Karte ist da`); return; }
+    k.disabled = true; fe.textContent = '';
+    if (wolkeTimer) await wolkeJetzt().catch(() => {});
+    const x = await wolkeLaden(neuLesen, c);
+    if (x === 'neu') { $('#dialog').hidden = true; toast(t`Deine gesicherte Karte ist da`); return; }
+    k.disabled = false; fe.textContent = x === 'weg' ? t`Zu diesem Link gibt es keine Sicherung mehr` : t`Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.`;
+  }
   // Einmal nach dem fünften Land fragen, aber erst, wenn kurz nichts mehr angetippt wurde
   let frageTimer = null;
   function behaltenFragen() {
@@ -1102,7 +1153,7 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     if (einladung) { einladung.prompt(); einladung = null; return; }
     if (ios && !code) return dialog(`<h2>${t`Als App aufs iPhone`}</h2><p>${t`Sichere zuerst deine Karte, damit deine Länder in der App gleich da sind.`}</p><div class="knoepfe"><button class="haupt" data-d="anlegenapp">${t`Sichern und weiter`}</button></div><p class="klein">${DS()}</p>`);
     if (ios) history.replaceState(null, '', location.pathname + '#k=' + code);
-    dialog(ios ? `<h2>${t`Als App aufs iPhone`}</h2><ol><li>${t`Tippe im Browser auf <b>Teilen</b> (Viereck mit Pfeil nach oben).`}</li><li>${t`Wähle <b>Zum Home-Bildschirm</b>.`}</li><li>${t`Tippe auf <b>Hinzufügen</b>.`}</li></ol><p class="klein">${t`Aus Instagram geöffnet? Dann zuerst oben rechts auf die drei Punkte und „Im Browser öffnen“.`}</p>`
+    dialog(ios ? `<h2>${t`Als App aufs iPhone`}</h2><ol><li>${t`Tippe im Browser auf <b>Teilen</b> (Viereck mit Pfeil nach oben).`}</li><li>${t`Wähle <b>Zum Home-Bildschirm</b>.`}</li><li>${t`Tippe auf <b>Hinzufügen</b>.`}</li></ol><p>${t`Ist die App beim ersten Öffnen leer? Kopiere hier deinen Link und füge ihn dort ein.`}</p><div class="knoepfe"><button data-d="kopieren">${t`Link kopieren`}</button></div><p class="klein">${t`Aus Instagram geöffnet? Dann zuerst oben rechts auf die drei Punkte und „Im Browser öffnen“.`}</p>`
       : `<h2>${t`Als App aufs Handy`}</h2><ol><li>${t`Öffne im Browser das Menü mit den <b>drei Punkten</b>.`}</li><li>${t`Wähle <b>Zum Startbildschirm hinzufügen</b> oder <b>App installieren</b>.`}</li></ol><p class="klein">${t`Aus Instagram geöffnet? Dann zuerst oben rechts auf die drei Punkte und „Im Browser öffnen“.`}</p>`);
   }
   async function anlegenCode() {
@@ -1133,14 +1184,16 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     }
     if (d === 'anlegen' && (nurVorschau || await anlegenCode())) dialogSichern();
     if (d === 'anlegenapp' && await anlegenCode()) dialogApp();
-    if (d === 'kopieren') { try { await navigator.clipboard.writeText(sicherLink()); toast(t`Link kopiert`); } catch (x) { $('#slink').select(); toast(t`Bitte den markierten Link kopieren`); } }
+    if (d === 'kopieren') { try { await navigator.clipboard.writeText(sicherLink()); toast(t`Link kopiert`); } catch (x) { if (!$('#slink')) dialogSichern(); $('#slink').select(); toast(t`Bitte den markierten Link kopieren`); } }
     if (d === 'senden') { try { await navigator.share({title: t`Meine Weltkarte (Sicherung)`, url: sicherLink()}); } catch (x) { if (x.name !== 'AbortError') { try { await navigator.clipboard.writeText(sicherLink()); toast(t`Link kopiert`); } catch (y) { $('#slink').select(); } } } }
     if (d === 'loeschen') dialog(`<h2>${t`Sicherung löschen?`}</h2><p>${t`Die Online-Sicherung wird endgültig gelöscht, der Link geht dann nicht mehr. Auf diesem Gerät bleibt deine Karte.`}</p><div class="knoepfe"><button class="haupt" data-d="weg">${t`Endgültig löschen`}</button><button data-d="zurueck">${t`Behalten`}</button></div>`);
     if (d === 'zurueck' || d === 'sichernzeigen') dialogSichern();
     if (d === 'login') dialogLogin();
+    if (d === 'einfuegen') dialogEinfuegen();
+    if (d === 'paketja' || d === 'paketnein') { paketOffen = false; $('#dialog').hidden = true; if (d === 'paketja') { paketNehmen(paket); neuLesen(); } else mitnehmen(); }
     if (d === 'weg') { clearTimeout(wolkeTimer); wolkeTimer = null; try { await ruf('loeschen', {code}); konto({aktion: 'loeschen', code}).catch(() => {}); merkeCode(null); status(); $('#dialog').hidden = true; toast(t`Online-Sicherung gelöscht`); } catch (x) { toast(t`Löschen ging gerade nicht. Bitte später noch einmal.`); } }
   });
-  $('#dialog').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'gform') gruppeSenden(e.target); if (e.target.id === 'eform' || e.target.id === 'lform') eSenden(e.target, e.target.id === 'lform'); });
+  $('#dialog').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'gform') gruppeSenden(e.target); if (e.target.id === 'kform') karteHolen(e.target); if (e.target.id === 'eform' || e.target.id === 'lform') eSenden(e.target, e.target.id === 'lform'); });
   $('#status').addEventListener('click', dialogSichern);
   const newsZurueck = new URLSearchParams(location.search).get('news');
   if (newsZurueck) {
@@ -1263,6 +1316,11 @@ function start([welt, laender, staedte, gyg, esim, c24]) {
     else if (wolkeTimer) wolkeJetzt().catch(() => {});
   });
   if ('serviceWorker' in navigator && !nurVorschau && isSecureContext && document.querySelector('base')) navigator.serviceWorker.register('sw.js').catch(() => {});
-  if (!besucht.size) toast(t`Tippe auf ein Land, in dem du warst.`);
+  if (ios && alsApp && paket && !code && !lies('weltkarte.paket', 0)) {   // erster Start vom Home-Bildschirm
+    schreib('weltkarte.paket', 1); schreib('weltkarte.appstart', 1); paketNehmen(paket); neuLesen(); toast(t`Deine Karte ist da`);
+  } else if (ios && !alsApp && paket && !code && !besucht.size && !wunsch.size) {   // z. B. aus Instagram in Safari geöffnet
+    dialog(`<h2>${t`Karte übernehmen?`}</h2><p>${t`In diesem Link steckt eine Karte mit ${paket.l.length} Ländern.`}</p><div class="knoepfe"><button class="haupt" data-d="paketja">${t`Ja, übernehmen`}</button><button data-d="paketnein">${t`Nein, neu anfangen`}</button></div>`);
+  } else if (ios && alsApp && !code && !linkCode && !besucht.size && !lies('weltkarte.appstart', 0)) { schreib('weltkarte.appstart', 1); dialogEinfuegen(true); }
+  else if (!besucht.size) toast(t`Tippe auf ein Land, in dem du warst.`);
 }
 }
